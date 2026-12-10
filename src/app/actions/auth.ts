@@ -4,18 +4,48 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 
-export async function login(formData: FormData) {
-  const supabase = await createClient()
+const friendlyAuthError = (code?: string, message?: string) => {
+  switch (code) {
+    case 'invalid_credentials':
+      return 'Correo o contraseña incorrectos.'
+    case 'email_not_confirmed':
+      return 'Debes confirmar tu correo antes de iniciar sesión.'
+    case 'user_not_found':
+      return 'No existe una cuenta con ese correo.'
+    case 'invalid_api_key':
+      return 'Configuración de Supabase inválida: revisa NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en Vercel.'
+    case 'over_email_send_rate_limit':
+      return 'Demasiados intentos. Espera unos minutos e intenta de nuevo.'
+    default:
+      return message || 'No se pudo iniciar sesión.'
+  }
+}
 
-  const data = {
-    email: formData.get('email') as string,
-    password: formData.get('password') as string,
+export async function login(formData: FormData) {
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  const password = String(formData.get('password') ?? '')
+  let failure: string | null = null
+
+  try {
+    const supabase = await createClient()
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+
+    if (error) {
+      console.error('[Atendia] Login failed', {
+        code: error.code,
+        status: error.status,
+        message: error.message,
+      })
+      failure = friendlyAuthError(error.code, error.message)
+    }
+  } catch (error) {
+    console.error('[Atendia] Login crashed', error)
+    failure =
+      error instanceof Error ? error.message : 'No se pudo conectar con Supabase.'
   }
 
-  const { error } = await supabase.auth.signInWithPassword(data)
-
-  if (error) {
-    return { ok: false, error: 'Credenciales inválidas o correo no registrado.' }
+  if (failure) {
+    return { ok: false, error: failure }
   }
 
   revalidatePath('/', 'layout')
