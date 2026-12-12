@@ -6,14 +6,14 @@
 - Legal entity: **COSITAS DELICIOSAS S.A.S**
 - NIT: **901.237.005-3**
 - Business Manager: **COSITAS DELICIOSAS S.A.S**
-- Domain: **https://easycoexistence.co**
-- Review console: **https://easycoexistence.co/dashboard/review**
-- Privacy policy: **https://easycoexistence.co/privacy**
-- Terms: **https://easycoexistence.co/terms**
-- Data deletion: **https://easycoexistence.co/data-deletion**
-- Data deletion callback: **https://easycoexistence.co/api/meta/data-deletion**
-- Deauthorize callback: **https://easycoexistence.co/api/meta/deauthorize**
-- Webhook: **https://easycoexistence.co/api/whatsapp/webhook**
+- Domain: **https://atendia-cositas.vercel.app**
+- WhatsApp settings: **https://atendia-cositas.vercel.app/dashboard/whatsapp**
+- Privacy policy: **https://atendia-cositas.vercel.app/privacy**
+- Terms: **https://atendia-cositas.vercel.app/terms**
+- Data deletion: **https://atendia-cositas.vercel.app/data-deletion**
+- Data deletion callback: **https://atendia-cositas.vercel.app/api/meta/data-deletion**
+- Deauthorize callback: **https://atendia-cositas.vercel.app/api/meta/deauthorize**
+- Webhook: **https://atendia-cositas.vercel.app/api/whatsapp/webhook**
 
 ## Why Meta rejected the previous submission
 
@@ -53,12 +53,12 @@ Atendia is a WhatsApp business messaging platform for sales, customer service an
 
 ## Recording script
 
-Record the app UI as-is: the review console is in English, the rest of the app is in Spanish. Add English captions to every step. Keep the browser zoom at 100% and show the full browser window.
+Record the app UI as-is: the WhatsApp settings page and the rest of the app are in Spanish. Add English captions to every step. Keep the browser zoom at 100% and show the full browser window.
 
-1. Start on `https://easycoexistence.co/login`.
+1. Start on `https://atendia-cositas.vercel.app/login`.
 2. Sign in with the test account.
-3. Open `/dashboard/review` and explain that Atendia is a WhatsApp business messaging platform for sales, customer service and reminders.
-4. Click **Connect with Meta**.
+3. Open `/dashboard/whatsapp` and explain that Atendia is a WhatsApp business messaging platform for sales, customer service and reminders.
+4. Click **Conectar con Meta**.
 5. Show the full Meta login.
 6. Show the permission grant.
 7. Show the business selection and phone number linking.
@@ -67,12 +67,12 @@ Record the app UI as-is: the review console is in English, the rest of the app i
    - Verified business name
    - Quality rating, verification status and throughput
    - Approved templates loaded from Meta
-9. In **Create an order template**, show the template form and create a template. If Meta approval takes time, use an already approved template for the send step.
-10. In **Send a live template**:
+9. In **Crear plantilla**, show the template form and create a template. If Meta approval takes time, use an already approved template for the send step.
+10. In **Enviar mensaje de prueba**:
     - Enter a real test recipient phone in E.164 format
     - Select an approved template
     - Fill the variables
-    - Click **Send test template**
+    - Click **Enviar mensaje de prueba**
 11. Show the success state and the Meta message ID.
 12. Show the recipient device receiving the WhatsApp message.
 13. From the recipient device, reply to the message.
@@ -108,7 +108,7 @@ This app uses Meta Embedded Signup on the frontend to connect the business accou
 
 ## Preconditions before recording
 
-- The app is deployed at `https://easycoexistence.co` with valid environment variables.
+- The app is deployed at `https://atendia-cositas.vercel.app` with valid environment variables.
 - The Supabase schema from `supabase_setup.sql` is applied.
 - A test user exists and can sign in without email confirmation.
 - A test WABA and phone number are available.

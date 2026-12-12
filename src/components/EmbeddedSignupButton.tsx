@@ -148,11 +148,11 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
             if (!response.ok || result.error) {
                 updateDebugState({
                     lastBackendStatus: response.status,
-                    lastBackendMessage: result.error ?? 'Unknown Meta token exchange error.',
+                    lastBackendMessage: result.error ?? 'Meta no pudo completar la conexión.',
                     backendRedirectUriUsed: result.debug?.redirect_uri_used ?? null,
                     backendAppIdUsed: result.debug?.app_id_used ?? null,
                 });
-                throw new Error(result.error ?? 'Unknown Meta token exchange error.');
+                throw new Error(result.error ?? 'Meta no pudo completar la conexión.');
             }
 
             sessionStorage.setItem(
@@ -166,7 +166,7 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
             updateDebugState({
                 exchangeCompleted: true,
                 lastBackendStatus: response.status,
-                lastBackendMessage: result.message ?? 'Connection saved successfully.',
+                lastBackendMessage: result.message ?? 'Conexión guardada correctamente.',
                 backendRedirectUriUsed: result.debug?.redirect_uri_used ?? null,
                 backendAppIdUsed: result.debug?.app_id_used ?? null,
             });
@@ -176,7 +176,7 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
             const message =
                 error instanceof Error
                     ? error.message
-                    : 'The business number was linked in Meta, but Atendia could not save the connection.';
+                    : 'El número se vinculó en Meta, pero Atendia no pudo guardar la conexión.';
 
             updateDebugState({
                 lastError: message,
@@ -257,14 +257,14 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
 
     useEffect(() => {
         if (!FACEBOOK_APP_ID) {
-            const message = 'NEXT_PUBLIC_FACEBOOK_APP_ID is not configured. Embedded Signup will not work.';
+            const message = 'La conexión con Meta no está configurada.';
             console.warn(`[Atendia] ${message}`);
             updateDebugState({ lastError: message });
             return;
         }
 
         if (!FACEBOOK_CONFIG_ID) {
-            const message = 'NEXT_PUBLIC_FACEBOOK_CONFIG_ID is not configured. Embedded Signup will not work.';
+            const message = 'La conexión con Meta no está configurada.';
             console.warn(`[Atendia] ${message}`);
             updateDebugState({ lastError: message });
             return;
@@ -305,7 +305,7 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
         script.async = true;
         script.defer = true;
         script.onerror = () => {
-            const message = 'Could not load the Facebook SDK. Check your network connection and try again.';
+            const message = 'No se pudo cargar la conexión con Meta. Revisa tu conexión e intenta de nuevo.';
             updateDebugState({ lastError: message });
             onErrorRef.current?.(message);
         };
@@ -314,21 +314,21 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
 
     const launchEmbeddedSignup = useCallback(() => {
         if (!FACEBOOK_APP_ID) {
-            const message = 'Missing configuration: NEXT_PUBLIC_FACEBOOK_APP_ID is not defined.';
+            const message = 'La conexión con Meta no está configurada.';
             updateDebugState({ lastError: message });
             onErrorRef.current?.(message);
             return;
         }
 
         if (!FACEBOOK_CONFIG_ID) {
-            const message = 'Missing configuration: NEXT_PUBLIC_FACEBOOK_CONFIG_ID is not defined.';
+            const message = 'La conexión con Meta no está configurada.';
             updateDebugState({ lastError: message });
             onErrorRef.current?.(message);
             return;
         }
 
         if (!sdkLoaded || !window.FB) {
-            const message = 'The Facebook SDK is still loading. Wait a moment and try again.';
+            const message = 'La conexión con Meta todavía está cargando. Espera un momento e intenta de nuevo.';
             updateDebugState({ lastError: message });
             onErrorRef.current?.(message);
             return;
@@ -372,8 +372,8 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
 
                     const message =
                         response.status === 'unknown' || !response.authResponse
-                            ? 'The Meta authorization flow was cancelled.'
-                            : 'The business number could not be linked. Verify access in Meta Business Manager.';
+                            ? 'Se canceló la autorización con Meta.'
+                            : 'No se pudo vincular el número. Verifica el acceso en Meta Business Manager.';
 
                     updateDebugState({ lastError: message });
                     onErrorRef.current?.(message);
@@ -413,7 +413,7 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                         </svg>
-                        Saving connection...
+                        Guardando conexión...
                     </>
                 ) : !sdkLoaded && !notConfigured ? (
                     <>
@@ -421,21 +421,21 @@ export function EmbeddedSignupButton({ onSuccess, onError, onDebugChange }: Embe
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                         </svg>
-                        Loading SDK...
+                        Cargando...
                     </>
                 ) : (
                     <>
                         <svg className="h-6 w-6 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
                         </svg>
-                        Connect with Meta
+                        Conectar con Meta
                     </>
                 )}
             </button>
 
             {notConfigured && (
                 <div className="max-w-sm rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-center text-xs text-amber-400">
-                    Configure <code className="font-mono">NEXT_PUBLIC_FACEBOOK_APP_ID</code> and <code className="font-mono">NEXT_PUBLIC_FACEBOOK_CONFIG_ID</code> in Vercel before using Embedded Signup.
+                    La conexión con Meta no está disponible en este momento. Intenta de nuevo más tarde.
                 </div>
             )}
         </div>

@@ -1,5 +1,5 @@
-import { AppReviewConsole } from '@/components/AppReviewConsole';
+import { redirect } from 'next/navigation';
 
 export default function AppReviewPage() {
-    return <AppReviewConsole />;
+    redirect('/dashboard/whatsapp');
 }

@@ -114,47 +114,6 @@ function buildLiveThreads(events: ConversationEvent[]): ConversationThread[] {
         });
 }
 
-function buildDemoThreads(): ConversationThread[] {
-    return [
-        {
-            id: 'demo-1',
-            title: 'Fitness Norte',
-            phone: '+52 55 1234 5678',
-            source: 'demo',
-            lastMessage: 'Mensaje listo para enviarse mañana a las 09:00.',
-            lastStatus: 'draft',
-            lastUpdatedAt: new Date().toISOString(),
-            events: [
-                {
-                    messageId: 'demo-1-a',
-                    direction: 'outbound',
-                    templateName: 'order_confirmation_review',
-                    status: 'draft',
-                    updatedAt: new Date().toISOString(),
-                },
-            ],
-        },
-        {
-            id: 'demo-2',
-            title: 'Academia Nova',
-            phone: '+52 81 4422 1100',
-            source: 'demo',
-            lastMessage: 'Campaña de seguimiento programada para 12 clientes.',
-            lastStatus: 'scheduled',
-            lastUpdatedAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-            events: [
-                {
-                    messageId: 'demo-2-a',
-                    direction: 'outbound',
-                    templateName: 'order_confirmation_review',
-                    status: 'scheduled',
-                    updatedAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-                },
-            ],
-        },
-    ];
-}
-
 function statusTone(status: string) {
     const normalized = status.toLowerCase();
 
@@ -224,7 +183,7 @@ export default function ConversationsPage() {
     );
 
     const threads = useMemo(
-        () => [...liveThreads, ...buildDemoThreads()].slice(0, 8),
+        () => liveThreads.slice(0, 8),
         [liveThreads]
     );
 
@@ -287,7 +246,7 @@ export default function ConversationsPage() {
                 <section className="card flex min-h-0 flex-col overflow-hidden rounded-xl border">
                     <div className="border-b border-[var(--divider)] px-5 py-4">
                         <p className="text-sm text-[var(--text-muted)]">
-                            Los eventos reales aparecen primero. Se actualiza automáticamente cada 8 segundos.
+                            Esta bandeja se actualiza automáticamente cada 8 segundos.
                         </p>
                     </div>
 
@@ -311,15 +270,6 @@ export default function ConversationsPage() {
                                             <div>
                                                 <div className="flex items-center gap-2">
                                                     <p className="font-medium text-[var(--text-primary)]">{thread.title}</p>
-                                                    <span
-                                                        className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${
-                                                            thread.source === 'live'
-                                                                ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                                                : 'border-[var(--card-border)] bg-[var(--badge-bg)] text-[var(--badge-text)]'
-                                                        }`}
-                                                    >
-                                                        {thread.source === 'live' ? 'real' : 'demo'}
-                                                    </span>
                                                 </div>
                                                 <p className="mt-1 text-xs text-[var(--text-muted)]">{thread.phone}</p>
                                             </div>
@@ -345,18 +295,7 @@ export default function ConversationsPage() {
                         <>
                             <div className="flex items-center justify-between border-b border-[var(--divider)] px-6 py-4">
                                 <div>
-                                    <div className="flex items-center gap-3">
-                                        <h2 className="text-base font-semibold text-[var(--text-primary)]">{activeThread.title}</h2>
-                                        <span
-                                            className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-wide ${
-                                                activeThread.source === 'live'
-                                                    ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                                    : 'border-[var(--card-border)] bg-[var(--badge-bg)] text-[var(--badge-text)]'
-                                            }`}
-                                        >
-                                            {activeThread.source === 'live' ? 'Evento real' : 'Demo'}
-                                        </span>
-                                    </div>
+                                    <h2 className="text-base font-semibold text-[var(--text-primary)]">{activeThread.title}</h2>
                                     <p className="mt-1 text-sm text-[var(--text-muted)]">{activeThread.phone}</p>
                                 </div>
 
@@ -417,7 +356,7 @@ export default function ConversationsPage() {
                                                 </p>
                                             </div>
                                             <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                                                24h window
+                                                Ventana de 24 h
                                             </span>
                                         </div>
 

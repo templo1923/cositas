@@ -13,14 +13,14 @@
 
 - [ ] Nombre para mostrar: `Atendia`
 - [ ] Espacio de nombres: `atendia-cositas`
-- [ ] Dominios de la aplicación: `easycoexistence.co`
+- [ ] Dominios de la aplicación: `atendia-cositas.vercel.app`
 - [ ] Correo de contacto: `soporte@cositasdeliciosas.co`
-- [ ] URL de la política de privacidad: `https://easycoexistence.co/privacy`
-- [ ] URL de las condiciones del servicio: `https://easycoexistence.co/terms`
-- [ ] Eliminación de datos de usuario → *URL de devolución de llamada*: `https://easycoexistence.co/api/meta/data-deletion`
+- [ ] URL de la política de privacidad: `https://atendia-cositas.vercel.app/privacy`
+- [ ] URL de las condiciones del servicio: `https://atendia-cositas.vercel.app/terms`
+- [ ] Eliminación de datos de usuario → *URL de devolución de llamada*: `https://atendia-cositas.vercel.app/api/meta/data-deletion`
 - [ ] Ícono: `public/atendia-icon-1024.png` (exactamente 1024×1024)
 - [ ] Categoría: `Mensajes`
-- [ ] Añadir plataforma → **Sitio web** → URL: `https://easycoexistence.co`
+- [ ] Añadir plataforma → **Sitio web** → URL: `https://atendia-cositas.vercel.app`
 - [ ] Delegado de protección de datos (solo UE): no aplica (Colombia)
 - [ ] App ID anotado: `PENDIENTE` · App Secret copiado a `FACEBOOK_APP_SECRET` (no aquí)
 
@@ -33,9 +33,9 @@
 - [ ] Aplicar HTTPS: **Sí**
 - [ ] Inicio de sesión de OAuth con navegador integrado: **Sí**
 - [ ] Iniciar sesión con el SDK de JavaScript: **Sí**
-- [ ] URI de redireccionamiento de OAuth válidos: `https://easycoexistence.co/oauth/callback`
-- [ ] Dominios permitidos para el SDK de JavaScript: `https://easycoexistence.co`
-- [ ] URL de devolución de llamada de desautorización: `https://easycoexistence.co/api/meta/deauthorize`
+- [ ] URI de redireccionamiento de OAuth válidos: `https://atendia-cositas.vercel.app/oauth/callback`
+- [ ] Dominios permitidos para el SDK de JavaScript: `https://atendia-cositas.vercel.app`
+- [ ] URL de devolución de llamada de desautorización: `https://atendia-cositas.vercel.app/api/meta/deauthorize`
 
 ## 4. Inicio de sesión con Facebook → Ajustes → Crear ajuste
 
@@ -49,7 +49,7 @@
 
 ## 5. Webhooks (Casos de uso → Personalizar → Configuración)
 
-- [ ] URL de devolución de llamada: `https://easycoexistence.co/api/whatsapp/webhook`
+- [ ] URL de devolución de llamada: `https://atendia-cositas.vercel.app/api/whatsapp/webhook`
 - [ ] Identificador de verificación: valor de `WHATSAPP_WEBHOOK_VERIFY_TOKEN`
 - [ ] Campos suscritos: `messages`, `message_template_status_update`, `account_update`, `smb_message_echoes`, `history`, `smb_app_state_sync`
 
@@ -71,7 +71,7 @@
 ## 8. Revisión de la aplicación
 
 - [ ] Permisos en la solicitud: solo los dos de WhatsApp (`public_profile` se envía después, el día de la aprobación)
-- [ ] Instrucciones para el revisor en inglés, con la URL `https://easycoexistence.co/login` y credenciales de la app
+- [ ] Instrucciones para el revisor en inglés, con la URL `https://atendia-cositas.vercel.app/login` y credenciales de la app
 - [ ] Descripción de la empresa (sin URLs): ver `docs/meta/textos-app-review.md`
 - [ ] Texto de `whatsapp_business_management` listo
 - [ ] Video de management subido

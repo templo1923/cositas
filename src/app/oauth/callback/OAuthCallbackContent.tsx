@@ -110,7 +110,7 @@ export default function OAuthCallbackContent() {
                 setStatus('success');
                 sessionStorage.removeItem(EMBEDDED_SIGNUP_SESSION_KEY);
 
-                setTimeout(() => router.push('/dashboard/review'), 3000);
+                setTimeout(() => router.push('/dashboard/whatsapp'), 3000);
             } catch (err) {
                 const msg = err instanceof Error ? err.message : 'Unknown error.';
                 setStatus('error');
@@ -140,9 +140,9 @@ export default function OAuthCallbackContent() {
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                             </svg>
                         </div>
-                        <h1 className="text-2xl font-bold mb-3">Finalizing Meta authorization</h1>
+                        <h1 className="text-2xl font-bold mb-3">Conectando tu WhatsApp</h1>
                         <p className="text-zinc-400 text-sm">
-                            We are exchanging the authorization code, reading your WhatsApp assets, and saving the connection securely.
+                            Estamos guardando la conexión y leyendo los datos de tu cuenta de WhatsApp Business.
                         </p>
                     </>
                 )}
@@ -156,38 +156,22 @@ export default function OAuthCallbackContent() {
                                 </svg>
                             </div>
                         </div>
-                        <h1 className="text-2xl font-bold mb-2 text-emerald-400">WhatsApp connected</h1>
+                        <h1 className="text-2xl font-bold mb-2 text-emerald-400">WhatsApp conectado</h1>
                         <p className="text-zinc-400 text-sm mb-8">
-                            The business phone has been linked successfully. You will be redirected to the review console in a few seconds.
+                            Tu número de WhatsApp Business quedó vinculado. Te llevaremos a la configuración en unos segundos.
                         </p>
 
-                        <div className="bg-black/40 rounded-xl border border-white/5 p-4 text-left space-y-3 mb-6">
-                            <p className="text-xs text-zinc-500 uppercase font-semibold tracking-wider mb-3">Meta callback data</p>
-                            {connectionData.waba_id && (
-                                <div className="flex justify-between items-center gap-4">
-                                    <span className="text-xs text-zinc-500 shrink-0">WABA ID</span>
-                                    <code className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded font-mono truncate">{connectionData.waba_id}</code>
-                                </div>
-                            )}
-                            {connectionData.phone_number_id && (
-                                <div className="flex justify-between items-center gap-4">
-                                    <span className="text-xs text-zinc-500 shrink-0">Phone Number ID</span>
-                                    <code className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded font-mono truncate">{connectionData.phone_number_id}</code>
-                                </div>
-                            )}
-                            {connectionData.code && (
-                                <div className="flex justify-between items-center gap-4">
-                                    <span className="text-xs text-zinc-500 shrink-0">Auth Code</span>
-                                    <code className="text-xs text-zinc-600 bg-zinc-800 px-2 py-1 rounded font-mono truncate max-w-[200px]">{connectionData.code.substring(0, 24)}...</code>
-                                </div>
-                            )}
+                        <div className="bg-black/40 rounded-xl border border-white/5 p-4 text-left mb-6">
+                            <p className="text-sm text-zinc-300">
+                                La cuenta de WhatsApp Business quedó vinculada a Atendia.
+                            </p>
                         </div>
 
                         <Link
-                            href="/dashboard/review"
+                            href="/dashboard/whatsapp"
                             className="inline-block w-full py-3 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all text-sm"
                         >
-                            Open review console
+                            Ir a WhatsApp
                         </Link>
                     </>
                 )}
@@ -201,14 +185,14 @@ export default function OAuthCallbackContent() {
                                 </svg>
                             </div>
                         </div>
-                        <h1 className="text-2xl font-bold mb-2 text-red-400">Authorization error</h1>
+                        <h1 className="text-2xl font-bold mb-2 text-red-400">No se pudo conectar</h1>
                         <p className="text-zinc-400 text-sm mb-6 leading-relaxed">{errorMsg}</p>
                         <div className="flex flex-col gap-3">
-                            <Link href="/dashboard/review" className="w-full py-3 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all text-sm text-center">
-                                Try again
+                            <Link href="/dashboard/whatsapp" className="w-full py-3 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all text-sm text-center">
+                                Intentar de nuevo
                             </Link>
                             <Link href="/" className="w-full py-3 rounded-xl border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-all text-sm text-center">
-                                Return home
+                                Volver al inicio
                             </Link>
                         </div>
                     </>

@@ -73,12 +73,73 @@ const FINAL_MESSAGE_STATUSES = new Set(['delivered', 'read', 'failed']);
 
 function formatMessageStatusLabel(status: string) {
     const normalized = status.trim().toLowerCase();
+    const labels: Record<string, string> = {
+        accepted: 'Aceptado',
+        delivered: 'Entregado',
+        failed: 'Fallido',
+        pending: 'Pendiente',
+        read: 'Leído',
+        sent: 'Enviado',
+    };
 
     if (!normalized) {
-        return 'unknown';
+        return 'Sin estado';
     }
 
-    return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+    return labels[normalized] ?? normalized.charAt(0).toUpperCase() + normalized.slice(1);
+}
+
+function formatQualityRating(value?: string) {
+    const labels: Record<string, string> = {
+        GREEN: 'Alta',
+        RED: 'Baja',
+        YELLOW: 'Media',
+    };
+
+    return value ? labels[value.toUpperCase()] ?? value : 'No disponible';
+}
+
+function formatVerificationStatus(value?: string) {
+    const labels: Record<string, string> = {
+        EXPIRED: 'Expirada',
+        NOT_VERIFIED: 'No verificado',
+        VERIFIED: 'Verificado',
+    };
+
+    return value ? labels[value.toUpperCase()] ?? value : 'No disponible';
+}
+
+function formatThroughputLevel(value?: string) {
+    const labels: Record<string, string> = {
+        HIGH: 'Alta',
+        STANDARD: 'Estándar',
+    };
+
+    return value ? labels[value.toUpperCase()] ?? value : 'No disponible';
+}
+
+function formatTemplateStatus(value?: string) {
+    const labels: Record<string, string> = {
+        APPROVED: 'Aprobada',
+        DISABLED: 'Deshabilitada',
+        IN_APPEAL: 'En apelación',
+        PAUSED: 'Pausada',
+        PENDING: 'En revisión',
+        PENDING_DELETION: 'Eliminación pendiente',
+        REJECTED: 'Rechazada',
+    };
+
+    return value ? labels[value.toUpperCase()] ?? value : 'Sin estado';
+}
+
+function formatTemplateCategory(value?: string) {
+    const labels: Record<string, string> = {
+        AUTHENTICATION: 'Autenticación',
+        MARKETING: 'Marketing',
+        UTILITY: 'Utilidad',
+    };
+
+    return value ? labels[value.toUpperCase()] ?? value : 'Sin categoría';
 }
 
 export function AppReviewConsole() {
@@ -92,11 +153,11 @@ export function AppReviewConsole() {
     const [recipientPhone, setRecipientPhone] = useState('');
     const [templateName, setTemplateName] = useState('');
     const [languageCode, setLanguageCode] = useState('');
-    const [bodyParameters, setBodyParameters] = useState('Cliente\nPedido 1042\nhttps://easycoexistence.co/pedido/1042');
-    const [newTemplateName, setNewTemplateName] = useState('order_confirmation_review');
-    const [newTemplateLanguage, setNewTemplateLanguage] = useState('en_US');
+    const [bodyParameters, setBodyParameters] = useState('Cliente\nPedido 1042\nhttps://atendia-cositas.vercel.app/pedido/1042');
+    const [newTemplateName, setNewTemplateName] = useState('confirmacion_pedido');
+    const [newTemplateLanguage, setNewTemplateLanguage] = useState('es');
     const [newTemplateCategory, setNewTemplateCategory] = useState<'UTILITY' | 'MARKETING' | 'AUTHENTICATION'>('UTILITY');
-    const [newTemplateBody, setNewTemplateBody] = useState('Hi {{1}}, your order {{2}} is confirmed. You can view the details here: {{3}}.');
+    const [newTemplateBody, setNewTemplateBody] = useState('Hola {{1}}, tu pedido {{2}} está confirmado. Puedes ver los detalles aquí: {{3}}.');
     const [pendingMessageId, setPendingMessageId] = useState<string | null>(null);
     const approvedTemplates = useMemo(
         () => bundle.templates.filter((template) => template.status.toUpperCase() === 'APPROVED'),
@@ -120,7 +181,7 @@ export function AppReviewConsole() {
                 setLanguageCode(firstApproved.language);
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Could not load WhatsApp review data.');
+            setError(err instanceof Error ? err.message : 'No se pudieron cargar los datos de WhatsApp.');
         } finally {
             setIsLoading(false);
         }
@@ -151,12 +212,12 @@ export function AppReviewConsole() {
                 if (FINAL_MESSAGE_STATUSES.has(latestStatus)) {
                     if (latestStatus === 'failed') {
                         setError(
-                            `Meta accepted the request first, but the final delivery failed${response.event.errorCode ? ` (${response.event.errorCode})` : ''}${response.event.errorMessage ? `: ${response.event.errorMessage}` : '.'}`
+                            `Meta aceptó la solicitud, pero la entrega final falló${response.event.errorCode ? ` (${response.event.errorCode})` : ''}${response.event.errorMessage ? `: ${response.event.errorMessage}` : '.'}`
                         );
                         setSendResult(null);
                     } else {
                         setSendResult(
-                            `Template delivery ${formatMessageStatusLabel(response.event.status)} for ${response.event.recipientPhone ?? 'the recipient'}. Meta message ID: ${response.event.messageId}.`
+                            `Entrega ${formatMessageStatusLabel(response.event.status)} para ${response.event.recipientPhone ?? 'el destinatario'}. ID de mensaje de Meta: ${response.event.messageId}.`
                         );
                         setError(null);
                     }
@@ -168,7 +229,7 @@ export function AppReviewConsole() {
                 }
             } catch (pollError) {
                 if (!isCancelled) {
-                    setError(pollError instanceof Error ? pollError.message : 'Could not refresh the final WhatsApp message status.');
+                    setError(pollError instanceof Error ? pollError.message : 'No se pudo actualizar el estado final del mensaje.');
                     setPendingMessageId(null);
                 }
             }
@@ -181,11 +242,11 @@ export function AppReviewConsole() {
                 window.clearInterval(intervalId);
                 if (!isCancelled) {
                     setPendingMessageId(null);
-                    setSendResult((currentMessage) =>
-                        currentMessage
-                            ? `${currentMessage} The final delivery status is still pending.`
-                            : currentMessage
-                    );
+                        setSendResult((currentMessage) =>
+                            currentMessage
+                                ? `${currentMessage} El estado de entrega sigue pendiente.`
+                                : currentMessage
+                        );
                 }
                 return;
             }
@@ -229,14 +290,14 @@ export function AppReviewConsole() {
             }
 
             setTemplateResult(
-                `Template ${result.name} submitted to Meta with status ${result.status}. Refresh the template list until it becomes APPROVED.`
+                `La plantilla ${result.name} fue enviada a Meta con estado ${formatTemplateStatus(result.status)}. Actualiza la lista hasta que aparezca como aprobada.`
             );
 
             await refreshBundle();
             setTemplateName(result.name);
             setLanguageCode(result.language);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Template creation failed.');
+            setError(err instanceof Error ? err.message : 'No se pudo crear la plantilla.');
         } finally {
             setIsCreatingTemplate(false);
         }
@@ -261,14 +322,14 @@ export function AppReviewConsole() {
             }
 
             setSendResult(
-                `Template ${result.templateName} was accepted by Meta for ${result.recipientWaId}. Waiting for the final delivery status... Meta message ID: ${result.messageId ?? 'unavailable'}.`
+                `Meta aceptó la plantilla ${result.templateName} para ${result.recipientWaId}. Esperando el estado de entrega... ID de mensaje: ${result.messageId ?? 'no disponible'}.`
             );
 
             if (result.messageId) {
                 setPendingMessageId(result.messageId);
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Meta message send failed.');
+            setError(err instanceof Error ? err.message : 'No se pudo enviar el mensaje.');
         } finally {
             setIsSending(false);
         }
@@ -284,13 +345,11 @@ export function AppReviewConsole() {
         <div className="p-10 max-w-6xl mx-auto w-full">
             <div className="mb-8">
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300">
-                    Meta App Review Mode
+                    WhatsApp Business
                 </div>
-                <h1 className="mt-4 text-4xl font-bold tracking-tight">WhatsApp App Review Console</h1>
+                <h1 className="mt-4 text-4xl font-bold tracking-tight">WhatsApp</h1>
                 <p className="mt-3 max-w-3xl text-zinc-400">
-                    This page is designed for Meta review recordings. It shows the full onboarding flow,
-                    reads business assets with <code className="font-mono">whatsapp_business_management</code>,
-                    and sends a live template with <code className="font-mono">whatsapp_business_messaging</code>.
+                    Conecta tu número de WhatsApp Business, administra tus plantillas y prueba tu canal de mensajes desde Atendia.
                 </p>
             </div>
 
@@ -298,10 +357,9 @@ export function AppReviewConsole() {
                 <section className="glass-panel rounded-2xl p-7">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h2 className="text-xl font-semibold">1. Connect a business number</h2>
+                            <h2 className="text-xl font-semibold">Conexión</h2>
                             <p className="mt-2 text-sm text-zinc-400">
-                                Start here during the screencast. The reviewer should see the Meta login, permission grant,
-                                business selection, and phone number linking flow end to end.
+                                Vincula tu cuenta de WhatsApp Business con Meta. Atendia administra el número y las plantillas que autorices.
                             </p>
                         </div>
                         <button
@@ -313,7 +371,7 @@ export function AppReviewConsole() {
                             }}
                             className="rounded-full border border-white/10 px-4 py-2 text-sm text-zinc-300 hover:border-white/20 hover:bg-white/5"
                         >
-                            Refresh data
+                            Actualizar
                         </button>
                     </div>
 
@@ -324,29 +382,16 @@ export function AppReviewConsole() {
                         />
                     </div>
 
-                    <div className="mt-6 grid gap-4 md:grid-cols-2">
-                        <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                            <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">Permission coverage</p>
-                            <ul className="mt-4 space-y-3 text-sm text-zinc-300">
-                                <li><strong>Management:</strong> read connected phone number details and approved templates from Meta.</li>
-                                <li><strong>Messaging:</strong> send a real template from the connected phone number.</li>
-                            </ul>
-                        </div>
-                        <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                            <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">Recording note</p>
-                            <p className="mt-4 text-sm text-zinc-300">
-                                Keep the UI in English while recording, narrate each button,
-                                and show the final WhatsApp delivery on the recipient device.
-                            </p>
-                        </div>
-                    </div>
+                    <p className="mt-4 text-xs leading-5 text-zinc-500">
+                        El flujo se abre en una ventana segura de Meta. Si tu navegador bloquea ventanas emergentes, habilítalas para continuar.
+                    </p>
 
                 </section>
 
                 <section className="glass-panel rounded-2xl p-7">
-                    <h2 className="text-xl font-semibold">Current connection</h2>
+                    <h2 className="text-xl font-semibold">Tu número</h2>
                     <p className="mt-2 text-sm text-zinc-400">
-                        This section proves the number was linked and the app can read WhatsApp assets from Meta.
+                        Número y estado de la cuenta de WhatsApp Business conectada a Atendia.
                     </p>
 
                     {isLoading ? (
@@ -355,43 +400,43 @@ export function AppReviewConsole() {
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                             </svg>
-                            Loading connection data...
+                            Cargando conexión...
                         </div>
                     ) : bundle.connection ? (
                         <div className="mt-6 space-y-4">
                             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5">
                                 <p className="text-2xl font-semibold text-white">
-                                    {bundle.connection.displayPhoneNumber ?? bundle.phoneProfile?.display_phone_number ?? 'Connected number'}
+                                    {bundle.connection.displayPhoneNumber ?? bundle.phoneProfile?.display_phone_number ?? 'Número conectado'}
                                 </p>
                                 <p className="mt-1 text-sm text-emerald-300">
-                                    {bundle.connection.verifiedName ?? bundle.phoneProfile?.verified_name ?? 'Verified business profile'}
+                                    {bundle.connection.verifiedName ?? bundle.phoneProfile?.verified_name ?? 'Perfil de negocio verificado'}
                                 </p>
                             </div>
                             <div className="grid gap-3 text-sm text-zinc-300">
                                 <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Status</span>
+                                    <span>Estado</span>
                                     <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs uppercase text-emerald-300">
-                                        {bundle.connection.status ?? 'active'}
+                                        {bundle.connection.status === 'active' ? 'Activo' : 'Inactivo'}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Quality rating</span>
-                                    <span>{bundle.phoneProfile?.quality_rating ?? 'Unavailable'}</span>
+                                    <span>Calidad</span>
+                                    <span>{formatQualityRating(bundle.phoneProfile?.quality_rating)}</span>
                                 </div>
                                 <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Verification status</span>
-                                    <span>{bundle.phoneProfile?.code_verification_status ?? 'Unavailable'}</span>
+                                    <span>Verificación</span>
+                                    <span>{formatVerificationStatus(bundle.phoneProfile?.code_verification_status)}</span>
                                 </div>
                                 <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Throughput level</span>
-                                    <span>{bundle.phoneProfile?.throughput?.level ?? 'Unavailable'}</span>
+                                    <span>Capacidad</span>
+                                    <span>{formatThroughputLevel(bundle.phoneProfile?.throughput?.level)}</span>
                                 </div>
                             </div>
 
                         </div>
                     ) : (
                         <div className="mt-6 rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-sm text-zinc-400">
-                            No business phone is connected yet. Run the Embedded Signup flow first.
+                            Aún no tienes un número conectado. Conecta tu cuenta con Meta para empezar.
                         </div>
                     )}
                 </section>
@@ -399,51 +444,51 @@ export function AppReviewConsole() {
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]">
                 <section className="glass-panel rounded-2xl p-7">
-                    <h2 className="text-xl font-semibold">2. Create an order template</h2>
+                    <h2 className="text-xl font-semibold">Crear plantilla</h2>
                     <p className="mt-2 text-sm text-zinc-400">
-                        Use this when the connected WABA has no approved template yet. Creating the template submits it to Meta for review.
+                        Crea plantillas para avisos, seguimientos o recordatorios. Meta las revisa antes de que puedas enviarlas.
                     </p>
 
                     <div className="mt-6 space-y-4">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Template name</label>
+                            <label className="mb-2 block text-sm font-medium text-zinc-200">Nombre de la plantilla</label>
                             <input
                                 value={newTemplateName}
                                 onChange={(event) => setNewTemplateName(event.target.value)}
-                                placeholder="order_confirmation_review"
+                                placeholder="confirmacion_pedido"
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             />
                             <p className="mt-2 text-xs text-zinc-500">
-                                Meta expects lowercase names with underscores. Example: <code className="font-mono">order_confirmation_review_v2</code>.
+                                Usa minúsculas y guiones bajos. Ejemplo: <code className="font-mono">confirmacion_pedido</code>.
                             </p>
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-zinc-200">Language</label>
+                                <label className="mb-2 block text-sm font-medium text-zinc-200">Idioma</label>
                                 <input
                                     value={newTemplateLanguage}
                                     onChange={(event) => setNewTemplateLanguage(event.target.value)}
-                                    placeholder="en_US"
+                                    placeholder="es"
                                     className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                                 />
                             </div>
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-zinc-200">Category</label>
+                                <label className="mb-2 block text-sm font-medium text-zinc-200">Categoría</label>
                                 <select
                                     value={newTemplateCategory}
                                     onChange={(event) => setNewTemplateCategory(event.target.value as 'UTILITY' | 'MARKETING' | 'AUTHENTICATION')}
                                     className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                                 >
-                                    <option value="UTILITY">UTILITY</option>
-                                    <option value="MARKETING">MARKETING</option>
-                                    <option value="AUTHENTICATION">AUTHENTICATION</option>
+                                    <option value="UTILITY">Utilidad</option>
+                                    <option value="MARKETING">Marketing</option>
+                                    <option value="AUTHENTICATION">Autenticación</option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Template body</label>
+                            <label className="mb-2 block text-sm font-medium text-zinc-200">Contenido</label>
                             <textarea
                                 value={newTemplateBody}
                                 onChange={(event) => setNewTemplateBody(event.target.value)}
@@ -451,7 +496,7 @@ export function AppReviewConsole() {
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             />
                             <p className="mt-2 text-xs text-zinc-500">
-                                Meta-safe rules: use sequential variables like <code className="font-mono">{'{{1}}'}</code>, avoid placing a variable at the very start or end, and do not place variables directly next to each other.
+                                Usa variables secuenciales como <code className="font-mono">{'{{1}}'}</code>. No las pongas al inicio, al final ni pegadas entre sí.
                             </p>
                         </div>
 
@@ -463,7 +508,7 @@ export function AppReviewConsole() {
                             }}
                             className="w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-zinc-500"
                         >
-                            {isCreatingTemplate ? 'Submitting template to Meta...' : 'Create template'}
+                            {isCreatingTemplate ? 'Enviando a Meta...' : 'Crear plantilla'}
                         </button>
                     </div>
 
@@ -477,13 +522,13 @@ export function AppReviewConsole() {
                 <section className="glass-panel rounded-2xl p-7">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h2 className="text-xl font-semibold">3. Read template status</h2>
+                            <h2 className="text-xl font-semibold">Plantillas</h2>
                             <p className="mt-2 text-sm text-zinc-400">
-                                This demonstrates <code className="font-mono">whatsapp_business_management</code> by loading real WhatsApp templates associated with the connected WABA.
+                                Plantillas registradas en tu cuenta de WhatsApp Business.
                             </p>
                         </div>
                         <div className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400">
-                            {bundle.templates.length} templates
+                            {bundle.templates.length} plantillas
                         </div>
                     </div>
 
@@ -491,9 +536,9 @@ export function AppReviewConsole() {
                         <table className="w-full text-left text-sm">
                             <thead className="bg-black/40 text-xs uppercase text-zinc-500">
                                 <tr>
-                                    <th className="px-4 py-3">Template</th>
-                                    <th className="px-4 py-3">Language</th>
-                                    <th className="px-4 py-3">Status</th>
+                                    <th className="px-4 py-3">Plantilla</th>
+                                    <th className="px-4 py-3">Idioma</th>
+                                    <th className="px-4 py-3">Estado</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5 bg-black/20">
@@ -503,14 +548,14 @@ export function AppReviewConsole() {
                                             <td className="px-4 py-3">
                                                 <div className="font-medium text-white">{template.name}</div>
                                                 <div className="text-xs text-zinc-500">
-                                                    {template.category ?? 'UNCATEGORIZED'}
+                                                    {formatTemplateCategory(template.category)}
                                                     {template.sub_category ? ` / ${template.sub_category}` : ''}
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 text-zinc-300">{template.language}</td>
                                             <td className="px-4 py-3">
                                                 <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-zinc-300">
-                                                    {template.status}
+                                                    {formatTemplateStatus(template.status)}
                                                 </span>
                                             </td>
                                         </tr>
@@ -518,7 +563,7 @@ export function AppReviewConsole() {
                                 ) : (
                                     <tr>
                                         <td className="px-4 py-6 text-zinc-400" colSpan={3}>
-                                            No templates found yet. Create and approve at least one template in WhatsApp Manager before resubmitting.
+                                            Aún no hay plantillas. Crea una y espera la aprobación de Meta.
                                         </td>
                                     </tr>
                                 )}
@@ -528,33 +573,33 @@ export function AppReviewConsole() {
                 </section>
 
                 <section className="glass-panel rounded-2xl p-7">
-                    <h2 className="text-xl font-semibold">4. Send a live template</h2>
+                    <h2 className="text-xl font-semibold">Enviar mensaje de prueba</h2>
                     <p className="mt-2 text-sm text-zinc-400">
-                        This demonstrates <code className="font-mono">whatsapp_business_messaging</code> by sending an approved template to a recipient phone directly from Atendia.
+                        Envía una plantilla aprobada a un número real para probar tu canal de WhatsApp.
                     </p>
 
                     <div className="mt-6 space-y-4">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Recipient phone</label>
+                            <label className="mb-2 block text-sm font-medium text-zinc-200">Número del destinatario</label>
                             <input
                                 value={recipientPhone}
                                 onChange={(event) => setRecipientPhone(event.target.value)}
-                                placeholder="+5215512345678"
+                                placeholder="+573001234567"
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             />
                             <p className="mt-2 text-xs text-zinc-500">
-                                Use a real WhatsApp recipient in E.164 format. Meta will reject numbers that are not registered on WhatsApp.
+                                Usa un número real de WhatsApp en formato E.164. Meta rechaza números que no estén registrados.
                             </p>
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Approved template</label>
+                            <label className="mb-2 block text-sm font-medium text-zinc-200">Plantilla aprobada</label>
                             <select
                                 value={templateName}
                                 onChange={(event) => handleTemplateChange(event.target.value)}
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             >
-                                <option value="">Select a template</option>
+                                <option value="">Selecciona una plantilla</option>
                                 {approvedTemplates.map((template) => (
                                     <option key={template.id} value={template.name}>
                                         {template.name} ({template.language})
@@ -564,17 +609,17 @@ export function AppReviewConsole() {
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Language code</label>
+                            <label className="mb-2 block text-sm font-medium text-zinc-200">Código de idioma</label>
                             <input
                                 value={languageCode}
                                 onChange={(event) => setLanguageCode(event.target.value)}
-                                placeholder="es_MX"
+                                placeholder="es"
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             />
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Body parameters</label>
+                            <label className="mb-2 block text-sm font-medium text-zinc-200">Variables</label>
                             <textarea
                                 value={bodyParameters}
                                 onChange={(event) => setBodyParameters(event.target.value)}
@@ -582,7 +627,7 @@ export function AppReviewConsole() {
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             />
                             <p className="mt-2 text-xs text-zinc-500">
-                                One variable per line. Leave empty if the template has no variables.
+                                Una variable por línea. Déjalo vacío si la plantilla no tiene variables.
                             </p>
                         </div>
 
@@ -594,7 +639,7 @@ export function AppReviewConsole() {
                             }}
                             className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800 disabled:text-black/50"
                         >
-                            {isSending ? 'Sending via Meta...' : 'Send test template'}
+                            {isSending ? 'Enviando...' : 'Enviar mensaje de prueba'}
                         </button>
                     </div>
 

@@ -130,7 +130,7 @@ function buildTemplateBodyExample(bodyText: string) {
         const fallbackExamples = [
             'Cliente',
             'Pedido 1042',
-            'https://easycoexistence.co/pedido/1042',
+            'https://atendia-cositas.vercel.app/pedido/1042',
             '25 de marzo',
             '$49.000',
         ];
@@ -579,7 +579,7 @@ export async function subscribeWhatsAppApp() {
         if (!connection) {
             return {
                 ok: false as const,
-                error: 'No active WhatsApp connection found.',
+                error: 'No hay una conexión de WhatsApp activa.',
             };
         }
 
@@ -603,12 +603,12 @@ export async function subscribeWhatsAppApp() {
         return {
             ok: true as const,
             success: result.success ?? true,
-            message: 'Meta app subscription enabled for the connected WhatsApp Business Account.',
+            message: 'La suscripción de la app a la cuenta de WhatsApp Business quedó activa.',
         };
     } catch (error) {
         return {
             ok: false as const,
-            error: error instanceof Error ? error.message : 'Could not subscribe the Meta app to this WABA.',
+            error: error instanceof Error ? error.message : 'No se pudo suscribir la app a esta cuenta de WhatsApp Business.',
         };
     }
 }
@@ -620,7 +620,7 @@ export async function registerWhatsAppPhoneNumber(input: RegisterPhoneInput) {
         if (!connection) {
             return {
                 ok: false as const,
-                error: 'No active WhatsApp connection found.',
+                error: 'No hay una conexión de WhatsApp activa.',
             };
         }
 
@@ -632,28 +632,28 @@ export async function registerWhatsAppPhoneNumber(input: RegisterPhoneInput) {
         if (!cc) {
             return {
                 ok: false as const,
-                error: 'Country code is required.',
+                error: 'El código de país es obligatorio.',
             };
         }
 
         if (!phoneNumber) {
             return {
                 ok: false as const,
-                error: 'Local phone number is required.',
+                error: 'El número de teléfono local es obligatorio.',
             };
         }
 
         if (!cert) {
             return {
                 ok: false as const,
-                error: 'Phone certificate is required.',
+                error: 'El certificado del teléfono es obligatorio.',
             };
         }
 
         if (!pin || pin.length < 6) {
             return {
                 ok: false as const,
-                error: 'Enter the 6-digit two-step verification PIN.',
+                error: 'Escribe el PIN de verificación en dos pasos de 6 dígitos.',
             };
         }
 
@@ -675,12 +675,12 @@ export async function registerWhatsAppPhoneNumber(input: RegisterPhoneInput) {
 
         return {
             ok: true as const,
-            message: 'Phone number registration request sent successfully. Refresh the connection data to verify that the status changes from Pending.',
+            message: 'Solicitud de registro enviada. Actualiza la conexión para confirmar que el estado deja de estar pendiente.',
         };
     } catch (error) {
         return {
             ok: false as const,
-            error: error instanceof Error ? error.message : 'Could not register the connected phone number.',
+            error: error instanceof Error ? error.message : 'No se pudo registrar el número conectado.',
         };
     }
 }
@@ -692,7 +692,7 @@ export async function sendWhatsAppTestTemplate(input: SendTestTemplateInput) {
         if (!connection) {
             return {
                 ok: false as const,
-                error: 'No active WhatsApp connection found.',
+                error: 'No hay una conexión de WhatsApp activa.',
             };
         }
 
@@ -702,21 +702,21 @@ export async function sendWhatsAppTestTemplate(input: SendTestTemplateInput) {
         if (!recipientPhone || !recipientCandidates.length) {
             return {
                 ok: false as const,
-                error: 'Enter a valid recipient phone in E.164 format.',
+                error: 'Escribe un número de destino válido en formato E.164.',
             };
         }
 
         if (!input.templateName.trim()) {
             return {
                 ok: false as const,
-                error: 'Select an approved WhatsApp template.',
+                error: 'Selecciona una plantilla aprobada de WhatsApp.',
             };
         }
 
         if (!hasValidTemplateLanguage(input.languageCode)) {
             return {
                 ok: false as const,
-                error: 'Use a valid Meta language code such as en_US or es_MX.',
+                error: 'Usa un código de idioma válido de Meta, por ejemplo es o es_MX.',
             };
         }
 
@@ -776,18 +776,18 @@ export async function sendWhatsAppTestTemplate(input: SendTestTemplateInput) {
                     templateName: input.templateName,
                 };
             } catch (error) {
-                lastError = error instanceof Error ? error : new Error('Meta message send failed.');
+                lastError = error instanceof Error ? error : new Error('Meta no pudo enviar el mensaje.');
                 if (!lastError.message.includes('Account not registered')) {
                     throw lastError;
                 }
             }
         }
 
-        throw lastError ?? new Error('Meta message send failed.');
+        throw lastError ?? new Error('Meta no pudo enviar el mensaje.');
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Meta message send failed.';
+        const message = error instanceof Error ? error.message : 'Meta no pudo enviar el mensaje.';
         const friendlyMessage = message.includes('Account not registered')
-            ? 'The recipient number could not be resolved by Meta, even after trying the supported phone formats for this country. Verify that the destination is a real WhatsApp account, that it can receive WhatsApp messages, and that your current sender environment is allowed to message it.'
+            ? 'Meta no pudo resolver el número de destino después de probar los formatos admitidos para ese país. Verifica que sea una cuenta real de WhatsApp, que pueda recibir mensajes y que tu número emisor tenga permiso para escribirle.'
             : message;
 
         return {
@@ -804,7 +804,7 @@ export async function sendWhatsAppTextMessage(input: SendTextMessageInput) {
         if (!connection) {
             return {
                 ok: false as const,
-                error: 'No active WhatsApp connection found.',
+                error: 'No hay una conexión de WhatsApp activa.',
             };
         }
 
@@ -815,14 +815,14 @@ export async function sendWhatsAppTextMessage(input: SendTextMessageInput) {
         if (!recipientPhone || !recipientCandidates.length) {
             return {
                 ok: false as const,
-                error: 'Enter a valid recipient phone in E.164 format.',
+                error: 'Escribe un número de destino válido en formato E.164.',
             };
         }
 
         if (!bodyText) {
             return {
                 ok: false as const,
-                error: 'Write a message before sending.',
+                error: 'Escribe un mensaje antes de enviarlo.',
             };
         }
 
@@ -877,18 +877,18 @@ export async function sendWhatsAppTextMessage(input: SendTextMessageInput) {
                     bodyText,
                 };
             } catch (error) {
-                lastError = error instanceof Error ? error : new Error('Meta text message send failed.');
+                lastError = error instanceof Error ? error : new Error('Meta no pudo enviar el mensaje de texto.');
                 if (!lastError.message.includes('Account not registered')) {
                     throw lastError;
                 }
             }
         }
 
-        throw lastError ?? new Error('Meta text message send failed.');
+        throw lastError ?? new Error('Meta no pudo enviar el mensaje de texto.');
     } catch (error) {
         return {
             ok: false as const,
-            error: error instanceof Error ? error.message : 'Meta text message send failed.',
+            error: error instanceof Error ? error.message : 'Meta no pudo enviar el mensaje de texto.',
         };
     }
 }
@@ -900,7 +900,7 @@ export async function createWhatsAppTemplate(input: CreateTemplateInput) {
         if (!connection) {
             return {
                 ok: false as const,
-                error: 'No active WhatsApp connection found.',
+                error: 'No hay una conexión de WhatsApp activa.',
             };
         }
 
@@ -913,42 +913,42 @@ export async function createWhatsAppTemplate(input: CreateTemplateInput) {
         if (!normalizedName) {
             return {
                 ok: false as const,
-                error: 'Enter a valid template name using letters, numbers, or underscores.',
+                error: 'Usa un nombre de plantilla válido con letras, números o guiones bajos.',
             };
         }
 
         if (!hasValidTemplateLanguage(input.language)) {
             return {
                 ok: false as const,
-                error: 'Use a valid Meta language code such as en_US or es_MX.',
+                error: 'Usa un código de idioma válido de Meta, por ejemplo es o es_MX.',
             };
         }
 
         if (!input.bodyText.trim()) {
             return {
                 ok: false as const,
-                error: 'Template body text is required.',
+                error: 'El contenido de la plantilla es obligatorio.',
             };
         }
 
         if (hasLeadingOrTrailingTemplateVariable(input.bodyText)) {
             return {
                 ok: false as const,
-                error: 'Template variables cannot appear at the very start or end of the message body. Add regular text before the first variable and after the last one.',
+                error: 'Las variables no pueden ir al inicio ni al final del mensaje. Agrega texto antes de la primera y después de la última.',
             };
         }
 
         if (hasAdjacentTemplateVariables(input.bodyText)) {
             return {
                 ok: false as const,
-                error: 'Template variables cannot be adjacent. Add normal text or punctuation between placeholders.',
+                error: 'Las variables no pueden ir pegadas entre sí. Agrega texto o puntuación entre ellas.',
             };
         }
 
         if (!hasSequentialTemplateVariables(input.bodyText)) {
             return {
                 ok: false as const,
-                error: 'Template variables must be sequential and start at {{1}}.',
+                error: 'Las variables deben ser secuenciales y empezar en {{1}}.',
             };
         }
 
@@ -990,7 +990,7 @@ export async function createWhatsAppTemplate(input: CreateTemplateInput) {
     } catch (error) {
         return {
             ok: false as const,
-            error: error instanceof Error ? error.message : 'Template creation failed.',
+            error: error instanceof Error ? error.message : 'No se pudo crear la plantilla.',
         };
     }
 }

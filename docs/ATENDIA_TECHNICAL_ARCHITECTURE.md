@@ -311,7 +311,7 @@ Comportamiento:
 
 Ruta:
 
-- [page.tsx](C:/Users/maiko/Downloads/cositas-app/src/app/dashboard/review/page.tsx)
+- [page.tsx](C:/Users/maiko/Downloads/cositas-app/src/app/dashboard/whatsapp/page.tsx)
 
 Componente principal:
 
@@ -389,7 +389,7 @@ Si el numero se elimina directamente desde Meta, la app puede seguir mostrandolo
 ## Archivos clave del proyecto
 
 - Signup UI: [EmbeddedSignupButton.tsx](C:/Users/maiko/Downloads/cositas-app/src/components/EmbeddedSignupButton.tsx)
-- Review console: [AppReviewConsole.tsx](C:/Users/maiko/Downloads/cositas-app/src/components/AppReviewConsole.tsx)
+- WhatsApp settings: [AppReviewConsole.tsx](C:/Users/maiko/Downloads/cositas-app/src/components/AppReviewConsole.tsx)
 - Acciones de WhatsApp: [whatsapp.ts](C:/Users/maiko/Downloads/cositas-app/src/app/actions/whatsapp.ts)
 - Exchange token route: [route.ts](C:/Users/maiko/Downloads/cositas-app/src/app/api/whatsapp/exchange-token/route.ts)
 - Webhook route: [route.ts](C:/Users/maiko/Downloads/cositas-app/src/app/api/whatsapp/webhook/route.ts)

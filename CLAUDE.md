@@ -74,7 +74,7 @@ NEXT_PUBLIC_OAUTH_REDIRECT_URI
 NEXT_PUBLIC_APP_URL
 ```
 
-The webhook verify token is a custom string you set both here and in Meta's developer portal. `NEXT_PUBLIC_APP_URL` should be `https://easycoexistence.co` for the Cositas deployment.
+The webhook verify token is a custom string you set both here and in Meta's developer portal. `NEXT_PUBLIC_APP_URL` should be `https://atendia-cositas.vercel.app` for the Cositas deployment.
 
 ## Key docs
 

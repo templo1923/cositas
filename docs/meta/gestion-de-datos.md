@@ -33,7 +33,7 @@ No hay proveedor de IA: el producto no usa modelos de lenguaje ni procesa el con
 
 ## Coherencia con la política publicada
 
-La política de privacidad en `https://easycoexistence.co/privacy` declara:
+La política de privacidad en `https://atendia-cositas.vercel.app/privacy` declara:
 
 - qué datos de WhatsApp se reciben (mensajes, números, estados de entrega, identificadores de WABA y teléfono);
 - que el negocio es responsable de sus contactos y Atendia actúa como encargado;

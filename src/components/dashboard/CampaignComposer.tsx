@@ -54,7 +54,7 @@ export function CampaignComposer({
     const [templateName, setTemplateName] = useState(initialTemplate?.name ?? '');
     const [languageCode, setLanguageCode] = useState(initialTemplate?.language ?? 'en_US');
     const [recipientPhone, setRecipientPhone] = useState(initialRecipient);
-    const [bodyParameters, setBodyParameters] = useState('Cliente\nPedido 1042\nhttps://easycoexistence.co/pedido/1042');
+    const [bodyParameters, setBodyParameters] = useState('Cliente\nPedido 1042\nhttps://atendia-cositas.vercel.app/pedido/1042');
     const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [result, setResult] = useState<string | null>(null);
@@ -90,12 +90,12 @@ export function CampaignComposer({
                 if (FINAL_MESSAGE_STATUSES.has(latestStatus)) {
                     if (latestStatus === 'failed') {
                         setError(
-                            `Meta accepted the request first, but the final delivery failed${response.event.errorCode ? ` (${response.event.errorCode})` : ''}${response.event.errorMessage ? `: ${response.event.errorMessage}` : '.'}`
+                            `Meta aceptó la solicitud, pero la entrega final falló${response.event.errorCode ? ` (${response.event.errorCode})` : ''}${response.event.errorMessage ? `: ${response.event.errorMessage}` : '.'}`
                         );
                         setResult(null);
                     } else {
                         setResult(
-                            `Estado final: ${formatMessageStatusLabel(response.event.status)} para ${response.event.recipientPhone ?? 'el destinatario'}. Message ID: ${response.event.messageId}.`
+                            `Estado final: ${formatMessageStatusLabel(response.event.status)} para ${response.event.recipientPhone ?? 'el destinatario'}. ID de mensaje: ${response.event.messageId}.`
                         );
                         setError(null);
                     }
@@ -156,7 +156,7 @@ export function CampaignComposer({
             }
 
             setResult(
-                `Meta acepto el mensaje para ${response.recipientWaId}. Esperando estado final de entrega... Message ID: ${response.messageId ?? 'unavailable'}.`
+                `Meta aceptó el mensaje para ${response.recipientWaId}. Esperando el estado final de entrega... ID de mensaje: ${response.messageId ?? 'no disponible'}.`
             );
 
             if (response.messageId) {

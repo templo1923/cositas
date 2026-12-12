@@ -5,14 +5,14 @@
 | Dato | Valor |
 |---|---|
 | Nombre del producto | `Atendia` |
-| Dominio principal | `easycoexistence.co` |
-| URL del espacio de revisión | `https://easycoexistence.co/login` (credenciales de prueba pendientes) |
+| Dominio principal | `atendia-cositas.vercel.app` |
+| URL del espacio de revisión | `https://atendia-cositas.vercel.app/login` (credenciales de prueba pendientes) |
 | Correo de contacto | `soporte@cositasdeliciosas.co` |
-| Política de privacidad | `https://easycoexistence.co/privacy` |
-| Condiciones del servicio | `https://easycoexistence.co/terms` |
-| Condiciones del servicio (página adicional) | `https://easycoexistence.co/service-conditions` |
-| Eliminación de datos (callback) | `https://easycoexistence.co/api/meta/data-deletion` |
-| Eliminación de datos (página) | `https://easycoexistence.co/data-deletion` |
+| Política de privacidad | `https://atendia-cositas.vercel.app/privacy` |
+| Condiciones del servicio | `https://atendia-cositas.vercel.app/terms` |
+| Condiciones del servicio (página adicional) | `https://atendia-cositas.vercel.app/service-conditions` |
+| Eliminación de datos (callback) | `https://atendia-cositas.vercel.app/api/meta/data-deletion` |
+| Eliminación de datos (página) | `https://atendia-cositas.vercel.app/data-deletion` |
 | Ícono | `public/atendia-icon-1024.png` (1024×1024, RGB, sin transparencia) |
 | Categoría de la app | `Mensajes` |
 | Razón social exacta | `COSITAS DELICIOSAS S.A.S` |

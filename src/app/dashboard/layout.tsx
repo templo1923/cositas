@@ -45,9 +45,9 @@ const SendIcon = () => (
     <polygon points="22,2 15,22 11,13 2,9" />
   </svg>
 );
-const ShieldIcon = () => (
+const WhatsAppIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
   </svg>
 );
 const SunIcon = () => (
@@ -76,7 +76,7 @@ const NAV_ITEMS = [
   { href: '/dashboard/clients',       label: 'Importar',         Icon: UploadIcon },
   { href: '/dashboard/contacts',      label: 'Contactos',        Icon: UsersIcon },
   { href: '/dashboard/campaigns',     label: 'Envíos',           Icon: SendIcon },
-  { href: '/dashboard/review',        label: 'App Review',       Icon: ShieldIcon },
+  { href: '/dashboard/whatsapp',     label: 'WhatsApp',         Icon: WhatsAppIcon },
 ];
 
 type UserInfo = { firstName: string; companyName: string; email: string } | null;

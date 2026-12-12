@@ -9,7 +9,7 @@ import {
 } from "@/utils/data-deletion";
 import { parseSignedRequest } from "@/utils/meta-signed-request";
 
-const DATA_DELETION_URL = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://easycoexistence.co"}/data-deletion`;
+const DATA_DELETION_URL = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://atendia-cositas.vercel.app"}/data-deletion`;
 
 async function readDeletionPayload(request: NextRequest) {
   const contentType = request.headers.get("content-type") ?? "";
