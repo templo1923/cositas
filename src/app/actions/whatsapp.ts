@@ -145,7 +145,19 @@ function buildTemplateBodyExample(bodyText: string) {
 
 function hasLeadingOrTrailingTemplateVariable(bodyText: string) {
     const trimmed = bodyText.trim();
-    return /^\{\{\d+\}\}/.test(trimmed) || /\{\{\d+\}\}$/.test(trimmed);
+    const matches = [...trimmed.matchAll(/\{\{\d+\}\}/g)];
+
+    if (!matches.length) {
+        return false;
+    }
+
+    const firstMatch = matches[0];
+    const lastMatch = matches[matches.length - 1];
+    const beforeFirst = trimmed.slice(0, firstMatch.index ?? 0);
+    const afterLast = trimmed.slice((lastMatch.index ?? 0) + lastMatch[0].length);
+    const hasReadableText = (value: string) => /[\p{L}\p{N}]/u.test(value);
+
+    return !hasReadableText(beforeFirst) || !hasReadableText(afterLast);
 }
 
 function hasAdjacentTemplateVariables(bodyText: string) {
@@ -934,7 +946,7 @@ export async function createWhatsAppTemplate(input: CreateTemplateInput) {
         if (hasLeadingOrTrailingTemplateVariable(input.bodyText)) {
             return {
                 ok: false as const,
-                error: 'Las variables no pueden ir al inicio ni al final del mensaje. Agrega texto antes de la primera y después de la última.',
+                error: 'Las variables no pueden quedar al inicio ni al final del mensaje. Agrega texto real antes de la primera y después de la última; la puntuación no cuenta.',
             };
         }
 

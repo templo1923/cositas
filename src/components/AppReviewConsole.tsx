@@ -157,7 +157,7 @@ export function AppReviewConsole() {
     const [newTemplateName, setNewTemplateName] = useState('confirmacion_pedido');
     const [newTemplateLanguage, setNewTemplateLanguage] = useState('es');
     const [newTemplateCategory, setNewTemplateCategory] = useState<'UTILITY' | 'MARKETING' | 'AUTHENTICATION'>('UTILITY');
-    const [newTemplateBody, setNewTemplateBody] = useState('Hola {{1}}, tu pedido {{2}} está confirmado. Puedes ver los detalles aquí: {{3}}.');
+    const [newTemplateBody, setNewTemplateBody] = useState('Hola {{1}}, tu pedido {{2}} está confirmado. Revisa los detalles en {{3}} y avísanos si necesitas ayuda.');
     const [pendingMessageId, setPendingMessageId] = useState<string | null>(null);
     const approvedTemplates = useMemo(
         () => bundle.templates.filter((template) => template.status.toUpperCase() === 'APPROVED'),
@@ -496,7 +496,7 @@ export function AppReviewConsole() {
                                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
                             />
                             <p className="mt-2 text-xs text-zinc-500">
-                                Usa variables secuenciales como <code className="font-mono">{'{{1}}'}</code>. No las pongas al inicio, al final ni pegadas entre sí.
+                                Usa variables secuenciales como <code className="font-mono">{'{{1}}'}</code>. No las pongas al inicio, al final ni pegadas entre sí; la puntuación no cuenta como texto.
                             </p>
                         </div>
 
