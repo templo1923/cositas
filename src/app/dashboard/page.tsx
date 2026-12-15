@@ -132,6 +132,34 @@ export default async function DashboardOverviewPage() {
       </div>
 
       {/* ── Stats ── */}
+      <div className={`card rounded-xl border p-5 ${workspace.connection ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-amber-500/30 bg-amber-500/5'}`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className={`h-2.5 w-2.5 rounded-full ${workspace.connection ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                {workspace.connection ? 'WhatsApp conectado' : 'Conecta tu WhatsApp Business'}
+              </p>
+            </div>
+            <p className="mt-1.5 text-sm text-[var(--text-muted)]">
+              {workspace.connection
+                ? `${workspace.connection.displayPhoneNumber ?? 'Número conectado'}${workspace.connection.verifiedName ? ` · ${workspace.connection.verifiedName}` : ''}`
+                : 'Vincula tu número para enviar mensajes, crear plantillas y recibir conversaciones.'}
+            </p>
+          </div>
+          <Link
+            href="/dashboard/whatsapp"
+            className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              workspace.connection
+                ? 'border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--text-secondary)] hover:bg-[var(--card-hover)]'
+                : 'bg-emerald-500 text-white hover:bg-emerald-600'
+            }`}
+          >
+            {workspace.connection ? 'Administrar conexión' : 'Conectar ahora'}
+          </Link>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {stats.map(stat => (
           <div

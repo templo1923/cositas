@@ -351,10 +351,21 @@ export function AppReviewConsole() {
                 <p className="mt-3 max-w-3xl text-zinc-400">
                     Conecta tu número de WhatsApp Business, administra tus plantillas y prueba tu canal de mensajes desde Atendia.
                 </p>
+                <div className="mt-5 flex flex-wrap gap-2 text-sm">
+                    <a href="#conexion" className="rounded-full border border-white/10 px-4 py-2 text-zinc-300 transition hover:border-emerald-500/40 hover:text-emerald-300">
+                        Conexión
+                    </a>
+                    <a href="#plantillas" className="rounded-full border border-white/10 px-4 py-2 text-zinc-300 transition hover:border-emerald-500/40 hover:text-emerald-300">
+                        Plantillas
+                    </a>
+                    <a href="#prueba" className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 font-medium text-emerald-300 transition hover:bg-emerald-500/20">
+                        Probar envío
+                    </a>
+                </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-                <section className="glass-panel rounded-2xl p-7">
+                <section id="conexion" className="glass-panel scroll-mt-6 rounded-2xl p-7">
                     <div className="flex items-start justify-between gap-4">
                         <div>
                             <h2 className="text-xl font-semibold">Conexión</h2>
@@ -431,6 +442,26 @@ export function AppReviewConsole() {
                                     <span>Capacidad</span>
                                     <span>{formatThroughputLevel(bundle.phoneProfile?.throughput?.level)}</span>
                                 </div>
+                            </div>
+
+                            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+                                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                                    Detalles técnicos
+                                </p>
+                                <dl className="mt-3 space-y-2 text-sm">
+                                    <div className="flex items-center justify-between gap-4">
+                                        <dt className="text-zinc-500">WABA ID</dt>
+                                        <dd className="break-all font-mono text-xs text-zinc-300">
+                                            {bundle.connection.wabaId}
+                                        </dd>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-4">
+                                        <dt className="text-zinc-500">Phone Number ID</dt>
+                                        <dd className="break-all font-mono text-xs text-zinc-300">
+                                            {bundle.connection.phoneNumberId}
+                                        </dd>
+                                    </div>
+                                </dl>
                             </div>
 
                         </div>
@@ -519,7 +550,7 @@ export function AppReviewConsole() {
                     )}
                 </section>
 
-                <section className="glass-panel rounded-2xl p-7">
+                <section id="plantillas" className="glass-panel scroll-mt-6 rounded-2xl p-7">
                     <div className="flex items-start justify-between gap-4">
                         <div>
                             <h2 className="text-xl font-semibold">Plantillas</h2>
@@ -572,7 +603,7 @@ export function AppReviewConsole() {
                     </div>
                 </section>
 
-                <section className="glass-panel rounded-2xl p-7">
+                <section id="prueba" className="glass-panel scroll-mt-6 rounded-2xl p-7">
                     <h2 className="text-xl font-semibold">Enviar mensaje de prueba</h2>
                     <p className="mt-2 text-sm text-zinc-400">
                         Envía una plantilla aprobada a un número real para probar tu canal de WhatsApp.

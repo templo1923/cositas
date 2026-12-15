@@ -71,12 +71,12 @@ const LogoutIcon = () => (
 
 const NAV_ITEMS = [
   { href: '/dashboard',               label: 'Inicio',           Icon: HomeIcon },
+  { href: '/dashboard/whatsapp',      label: 'WhatsApp',         Icon: WhatsAppIcon },
   { href: '/dashboard/conversations', label: 'Conversaciones',   Icon: ChatIcon },
   { href: '/dashboard/templates',     label: 'Plantillas',       Icon: LayersIcon },
   { href: '/dashboard/clients',       label: 'Importar',         Icon: UploadIcon },
   { href: '/dashboard/contacts',      label: 'Contactos',        Icon: UsersIcon },
   { href: '/dashboard/campaigns',     label: 'Envíos',           Icon: SendIcon },
-  { href: '/dashboard/whatsapp',     label: 'WhatsApp',         Icon: WhatsAppIcon },
 ];
 
 type UserInfo = { firstName: string; companyName: string; email: string } | null;
