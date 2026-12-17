@@ -30,7 +30,7 @@ export default async function CampaignsPage() {
         <div className="mx-auto w-full max-w-7xl px-8 py-8">
             <div className="mb-8 flex items-end justify-between gap-6">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">Envíos</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">Campañas</h1>
                     <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--text-muted)]">
                         Dispara mensajes usando tus plantillas aprobadas y el número conectado en Meta.
                     </p>

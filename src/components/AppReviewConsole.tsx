@@ -7,6 +7,7 @@ import {
     getWhatsAppMessageEventStatus,
     getWhatsAppReviewBundle,
     sendWhatsAppTestTemplate,
+    sendWhatsAppTextMessage,
 } from '@/app/actions/whatsapp';
 
 interface ReviewConnection {
@@ -89,6 +90,51 @@ function formatMessageStatusLabel(status: string) {
     return labels[normalized] ?? normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
+function formatDirection(value?: string | null) {
+    const normalized = value?.trim().toLowerCase();
+
+    if (normalized === 'outbound') {
+        return 'Saliente';
+    }
+
+    if (normalized === 'inbound' || normalized === 'received') {
+        return 'Entrante';
+    }
+
+    return 'Evento';
+}
+
+function formatEventTimestamp(value?: string | null) {
+    if (!value) {
+        return 'Ahora';
+    }
+
+    return new Date(value).toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+function messageStatusTone(status: string) {
+    const normalized = status.trim().toLowerCase();
+
+    if (normalized === 'delivered' || normalized === 'read') {
+        return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+    }
+
+    if (normalized === 'failed') {
+        return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
+    }
+
+    if (normalized === 'accepted' || normalized === 'sent' || normalized === 'received') {
+        return 'border-sky-500/20 bg-sky-500/10 text-sky-300';
+    }
+
+    return 'border-white/10 bg-white/5 text-zinc-300';
+}
+
 function formatQualityRating(value?: string) {
     const labels: Record<string, string> = {
         GREEN: 'Alta',
@@ -150,7 +196,9 @@ export function AppReviewConsole() {
     const [error, setError] = useState<string | null>(null);
     const [sendResult, setSendResult] = useState<string | null>(null);
     const [templateResult, setTemplateResult] = useState<string | null>(null);
+    const [sendMode, setSendMode] = useState<'text' | 'template'>('text');
     const [recipientPhone, setRecipientPhone] = useState('');
+    const [textBody, setTextBody] = useState('Hola, este es un mensaje de prueba desde Atendia.');
     const [templateName, setTemplateName] = useState('');
     const [languageCode, setLanguageCode] = useState('');
     const [bodyParameters, setBodyParameters] = useState('Cliente\nPedido 1042\nhttps://atendia-cositas.vercel.app/pedido/1042');
@@ -330,6 +378,36 @@ export function AppReviewConsole() {
             }
         } catch (err) {
             setError(err instanceof Error ? err.message : 'No se pudo enviar el mensaje.');
+        } finally {
+            setIsSending(false);
+        }
+    };
+
+    const handleSendTextMessage = async () => {
+        setIsSending(true);
+        setError(null);
+        setSendResult(null);
+
+        try {
+            const result = await sendWhatsAppTextMessage({
+                recipientPhone,
+                bodyText: textBody,
+            });
+
+            if (!result.ok) {
+                setError(result.error);
+                return;
+            }
+
+            setSendResult(
+                `Meta aceptó el texto para ${result.recipientWaId}. Esperando el estado de entrega... ID de mensaje: ${result.messageId ?? 'no disponible'}.`
+            );
+
+            if (result.messageId) {
+                setPendingMessageId(result.messageId);
+            }
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'No se pudo enviar el mensaje de texto.');
         } finally {
             setIsSending(false);
         }
@@ -604,81 +682,206 @@ export function AppReviewConsole() {
                 </section>
 
                 <section id="prueba" className="glass-panel scroll-mt-6 rounded-2xl p-7">
-                    <h2 className="text-xl font-semibold">Enviar mensaje de prueba</h2>
-                    <p className="mt-2 text-sm text-zinc-400">
-                        Envía una plantilla aprobada a un número real para probar tu canal de WhatsApp.
-                    </p>
-
-                    <div className="mt-6 space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Número del destinatario</label>
-                            <input
-                                value={recipientPhone}
-                                onChange={(event) => setRecipientPhone(event.target.value)}
-                                placeholder="+573001234567"
-                                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                            />
-                            <p className="mt-2 text-xs text-zinc-500">
-                                Usa un número real de WhatsApp en formato E.164. Meta rechaza números que no estén registrados.
+                            <h2 className="text-xl font-semibold">Probar envío</h2>
+                            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
+                                Prueba tu canal con texto libre o una plantilla aprobada. El texto libre solo funciona dentro de la ventana de 24 horas.
                             </p>
                         </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Plantilla aprobada</label>
-                            <select
-                                value={templateName}
-                                onChange={(event) => handleTemplateChange(event.target.value)}
-                                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                            >
-                                <option value="">Selecciona una plantilla</option>
-                                {approvedTemplates.map((template) => (
-                                    <option key={template.id} value={template.name}>
-                                        {template.name} ({template.language})
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Código de idioma</label>
-                            <input
-                                value={languageCode}
-                                onChange={(event) => setLanguageCode(event.target.value)}
-                                placeholder="es"
-                                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Variables</label>
-                            <textarea
-                                value={bodyParameters}
-                                onChange={(event) => setBodyParameters(event.target.value)}
-                                rows={4}
-                                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                            />
-                            <p className="mt-2 text-xs text-zinc-500">
-                                Una variable por línea. Déjalo vacío si la plantilla no tiene variables.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            disabled={isSending || !bundle.connection}
-                            onClick={() => {
-                                void handleSendTestMessage();
-                            }}
-                            className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800 disabled:text-black/50"
-                        >
-                            {isSending ? 'Enviando...' : 'Enviar mensaje de prueba'}
-                        </button>
+                        <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                            Canal de prueba
+                        </span>
                     </div>
 
-                    {sendResult && (
-                        <div className="mt-5 rounded-xl border border-sky-500/20 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
-                            {sendResult}
+                    <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setSendMode('text')}
+                                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                                        sendMode === 'text'
+                                            ? 'bg-emerald-500/15 text-emerald-300'
+                                            : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
+                                    }`}
+                                >
+                                    Texto libre
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setSendMode('template')}
+                                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                                        sendMode === 'template'
+                                            ? 'bg-emerald-500/15 text-emerald-300'
+                                            : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
+                                    }`}
+                                >
+                                    Plantilla
+                                </button>
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-zinc-200">Número del destinatario</label>
+                                <input
+                                    value={recipientPhone}
+                                    onChange={(event) => setRecipientPhone(event.target.value)}
+                                    placeholder="+573001234567"
+                                    className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                                />
+                                <p className="mt-2 text-xs text-zinc-500">
+                                    Usa un número real de WhatsApp en formato E.164. Meta rechaza números que no estén registrados.
+                                </p>
+                            </div>
+
+                            {sendMode === 'text' ? (
+                                <>
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Mensaje</label>
+                                        <textarea
+                                            value={textBody}
+                                            onChange={(event) => setTextBody(event.target.value)}
+                                            rows={5}
+                                            maxLength={4096}
+                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                                        />
+                                    </div>
+
+                                    <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs leading-5 text-amber-200">
+                                        La ventana de 24 h la abre el cliente. Escribe desde tu WhatsApp al número conectado y luego responde aquí. Si la ventana está cerrada, Meta rechaza el texto libre: usa una plantilla.
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        disabled={isSending || !bundle.connection}
+                                        onClick={() => {
+                                            void handleSendTextMessage();
+                                        }}
+                                        className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800 disabled:text-black/50"
+                                    >
+                                        {isSending ? 'Enviando...' : 'Enviar texto de prueba'}
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Plantilla aprobada</label>
+                                        <select
+                                            value={templateName}
+                                            onChange={(event) => handleTemplateChange(event.target.value)}
+                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                                        >
+                                            <option value="">Selecciona una plantilla</option>
+                                            {approvedTemplates.map((template) => (
+                                                <option key={template.id} value={template.name}>
+                                                    {template.name} ({template.language})
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {!approvedTemplates.length ? (
+                                            <p className="mt-2 text-xs text-amber-300">
+                                                No hay plantillas aprobadas. Crea una o usa texto libre.
+                                            </p>
+                                        ) : null}
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Código de idioma</label>
+                                        <input
+                                            value={languageCode}
+                                            onChange={(event) => setLanguageCode(event.target.value)}
+                                            placeholder="es"
+                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Variables</label>
+                                        <textarea
+                                            value={bodyParameters}
+                                            onChange={(event) => setBodyParameters(event.target.value)}
+                                            rows={4}
+                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                                        />
+                                        <p className="mt-2 text-xs text-zinc-500">
+                                            Una variable por línea. Déjalo vacío si la plantilla no tiene variables.
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        disabled={isSending || !bundle.connection}
+                                        onClick={() => {
+                                            void handleSendTestMessage();
+                                        }}
+                                        className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800 disabled:text-black/50"
+                                    >
+                                        {isSending ? 'Enviando...' : 'Enviar plantilla de prueba'}
+                                    </button>
+                                </>
+                            )}
+
+                            {sendResult && (
+                                <div className="rounded-xl border border-sky-500/20 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+                                    {sendResult}
+                                </div>
+                            )}
                         </div>
-                    )}
+
+                        <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
+                            <div className="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 className="text-sm font-semibold text-white">Actividad reciente</h3>
+                                    <p className="mt-1 text-xs text-zinc-500">Últimos eventos del número conectado.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        startTransition(() => {
+                                            void refreshBundle();
+                                        });
+                                    }}
+                                    className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition hover:border-white/20 hover:bg-white/5"
+                                >
+                                    {isLoading ? 'Actualizando...' : 'Actualizar'}
+                                </button>
+                            </div>
+
+                            <div className="mt-4 space-y-3">
+                                {bundle.recentMessageEvents.length ? (
+                                    bundle.recentMessageEvents.slice(0, 6).map((event) => (
+                                        <div key={event.messageId} className="rounded-xl border border-white/10 bg-black/30 p-3">
+                                            <div className="flex items-center justify-between gap-3">
+                                                <span className="text-xs font-medium text-zinc-300">
+                                                    {formatDirection(event.direction)}
+                                                </span>
+                                                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${messageStatusTone(event.status)}`}>
+                                                    {formatMessageStatusLabel(event.status)}
+                                                </span>
+                                            </div>
+                                            <p className="mt-2 line-clamp-2 text-sm text-zinc-200">
+                                                {event.messageText ?? event.templateName ?? 'Evento de WhatsApp'}
+                                            </p>
+                                            <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-zinc-500">
+                                                <span>{event.recipientPhone ?? 'Sin número'}</span>
+                                                <span>{formatEventTimestamp(event.updatedAt)}</span>
+                                            </div>
+                                            {event.errorMessage ? (
+                                                <p className="mt-2 text-xs text-rose-300">
+                                                    {event.errorCode ? `${event.errorCode}: ` : ''}
+                                                    {event.errorMessage}
+                                                </p>
+                                            ) : null}
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-sm text-zinc-500">
+                                        Aún no hay eventos. Envía una prueba o espera un mensaje entrante.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
             </div>

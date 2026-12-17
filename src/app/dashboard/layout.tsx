@@ -74,9 +74,9 @@ const NAV_ITEMS = [
   { href: '/dashboard/whatsapp',      label: 'WhatsApp',         Icon: WhatsAppIcon },
   { href: '/dashboard/conversations', label: 'Conversaciones',   Icon: ChatIcon },
   { href: '/dashboard/templates',     label: 'Plantillas',       Icon: LayersIcon },
-  { href: '/dashboard/clients',       label: 'Importar',         Icon: UploadIcon },
+  { href: '/dashboard/clients',       label: 'Clientes',         Icon: UploadIcon },
   { href: '/dashboard/contacts',      label: 'Contactos',        Icon: UsersIcon },
-  { href: '/dashboard/campaigns',     label: 'Envíos',           Icon: SendIcon },
+  { href: '/dashboard/campaigns',     label: 'Campañas',         Icon: SendIcon },
 ];
 
 type UserInfo = { firstName: string; companyName: string; email: string } | null;
