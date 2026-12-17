@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { EmbeddedSignupButton } from '@/components/EmbeddedSignupButton';
 import {
@@ -121,18 +122,18 @@ function messageStatusTone(status: string) {
     const normalized = status.trim().toLowerCase();
 
     if (normalized === 'delivered' || normalized === 'read') {
-        return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+        return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
     }
 
     if (normalized === 'failed') {
-        return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
+        return 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-300';
     }
 
     if (normalized === 'accepted' || normalized === 'sent' || normalized === 'received') {
-        return 'border-sky-500/20 bg-sky-500/10 text-sky-300';
+        return 'border-sky-500/20 bg-sky-500/10 text-sky-600 dark:text-sky-300';
     }
 
-    return 'border-white/10 bg-white/5 text-zinc-300';
+    return 'border-[var(--card-border)] bg-[var(--badge-bg)] text-[var(--badge-text)]';
 }
 
 function formatQualityRating(value?: string) {
@@ -188,8 +189,54 @@ function formatTemplateCategory(value?: string) {
     return value ? labels[value.toUpperCase()] ?? value : 'Sin categoría';
 }
 
+function templateStatusTone(value?: string) {
+    const normalized = value?.trim().toUpperCase();
+
+    if (normalized === 'APPROVED') {
+        return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+    }
+
+    if (normalized?.includes('REJECT')) {
+        return 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-300';
+    }
+
+    if (normalized === 'PAUSED' || normalized === 'DISABLED' || normalized === 'PENDING_DELETION') {
+        return 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300';
+    }
+
+    return 'border-[var(--card-border)] bg-[var(--badge-bg)] text-[var(--badge-text)]';
+}
+
+function WhatsAppGlyph() {
+    return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z" />
+            <path d="M8.5 9.5c.3 2.7 3.3 5.7 6 6l1.5-1.5-2-1-1 1c-.9-.4-1.6-1.1-2-2l1-1-1-2-1.5 1.5Z" />
+        </svg>
+    );
+}
+
+function ConnectionRequiredCard({ onConnect }: { onConnect: () => void }) {
+    return (
+        <div className="mt-5 rounded-xl border border-dashed border-[var(--card-border)] bg-[var(--card-hover)] p-5">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">Conecta tu WhatsApp para continuar</p>
+            <p className="mt-1 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
+                Necesitas un número vinculado para crear plantillas y enviar mensajes de prueba.
+            </p>
+            <button
+                type="button"
+                onClick={onConnect}
+                className="mt-4 inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600"
+            >
+                Ir a conexión
+            </button>
+        </div>
+    );
+}
+
 export function AppReviewConsole() {
     const [bundle, setBundle] = useState<ReviewBundle>(EMPTY_REVIEW_BUNDLE);
+    const [activeTab, setActiveTab] = useState<'conexion' | 'plantillas' | 'prueba'>('conexion');
     const [isLoading, setIsLoading] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [isCreatingTemplate, setIsCreatingTemplate] = useState(false);
@@ -419,478 +466,728 @@ export function AppReviewConsole() {
         });
     };
 
+    const isConnected = Boolean(bundle.connection);
+    const displayPhone =
+        bundle.connection?.displayPhoneNumber ??
+        bundle.phoneProfile?.display_phone_number ??
+        'Número conectado';
+    const verifiedName =
+        bundle.connection?.verifiedName ??
+        bundle.phoneProfile?.verified_name ??
+        'Cuenta de WhatsApp Business';
+    const statusLabel = isLoading && !isConnected ? 'Cargando' : isConnected ? 'Activo' : 'Pendiente';
+    const statusDescription =
+        isLoading && !isConnected
+            ? 'Cargando datos de WhatsApp...'
+            : isConnected
+                ? `${displayPhone} · ${verifiedName}`
+                : 'Necesitas un número para crear plantillas, enviar mensajes y recibir conversaciones.';
+    const tabs = [
+        {
+            id: 'conexion' as const,
+            label: 'Conexión',
+            mobileLabel: 'Conexión',
+            meta: isConnected ? 'Activa' : 'Pendiente',
+        },
+        {
+            id: 'plantillas' as const,
+            label: 'Plantillas',
+            mobileLabel: 'Plantillas',
+            meta: `${bundle.templates.length}`,
+        },
+        {
+            id: 'prueba' as const,
+            label: 'Probar envío',
+            mobileLabel: 'Probar',
+            meta: 'Texto o plantilla',
+        },
+    ];
+    const inputClass =
+        'w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-emerald-500/60';
+    const labelClass = 'mb-2 block text-sm font-medium text-[var(--text-primary)]';
+    const primaryButtonClass =
+        'inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-emerald-500/50';
+    const secondaryButtonClass =
+        'inline-flex items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--card-hover)]';
+
     return (
-        <div className="p-10 max-w-6xl mx-auto w-full">
-            <div className="mb-8">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300">
-                    WhatsApp Business
-                </div>
-                <h1 className="mt-4 text-4xl font-bold tracking-tight">WhatsApp</h1>
-                <p className="mt-3 max-w-3xl text-zinc-400">
-                    Conecta tu número de WhatsApp Business, administra tus plantillas y prueba tu canal de mensajes desde Atendia.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <a href="#conexion" className="rounded-full border border-white/10 px-4 py-2 text-zinc-300 transition hover:border-emerald-500/40 hover:text-emerald-300">
-                        Conexión
-                    </a>
-                    <a href="#plantillas" className="rounded-full border border-white/10 px-4 py-2 text-zinc-300 transition hover:border-emerald-500/40 hover:text-emerald-300">
-                        Plantillas
-                    </a>
-                    <a href="#prueba" className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 font-medium text-emerald-300 transition hover:bg-emerald-500/20">
-                        Probar envío
-                    </a>
-                </div>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-                <section id="conexion" className="glass-panel scroll-mt-6 rounded-2xl p-7">
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h2 className="text-xl font-semibold">Conexión</h2>
-                            <p className="mt-2 text-sm text-zinc-400">
-                                Vincula tu cuenta de WhatsApp Business con Meta. Atendia administra el número y las plantillas que autorices.
-                            </p>
+        <div className="min-h-full">
+            <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <header className="flex flex-col gap-4 border-b divider pb-6 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            WhatsApp Business
                         </div>
+                        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                            WhatsApp
+                        </h1>
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+                            Conecta tu número, administra plantillas y prueba el envío sin salir del panel.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
                             onClick={() => {
-                                startTransition(() => {
-                                    void refreshBundle();
-                                });
+                                void refreshBundle();
                             }}
-                            className="rounded-full border border-white/10 px-4 py-2 text-sm text-zinc-300 hover:border-white/20 hover:bg-white/5"
+                            className={secondaryButtonClass}
                         >
-                            Actualizar
+                            {isLoading ? 'Actualizando...' : 'Actualizar'}
                         </button>
+                        <Link href="/dashboard/conversations" className={secondaryButtonClass}>
+                            Abrir conversaciones
+                        </Link>
                     </div>
+                </header>
 
-                    <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-6">
-                        <EmbeddedSignupButton
-                            onSuccess={handleEmbeddedSignupSuccess}
-                            onError={setError}
-                        />
-                    </div>
-
-                    <p className="mt-4 text-xs leading-5 text-zinc-500">
-                        El flujo se abre en una ventana segura de Meta. Si tu navegador bloquea ventanas emergentes, habilítalas para continuar.
-                    </p>
-
-                </section>
-
-                <section className="glass-panel rounded-2xl p-7">
-                    <h2 className="text-xl font-semibold">Tu número</h2>
-                    <p className="mt-2 text-sm text-zinc-400">
-                        Número y estado de la cuenta de WhatsApp Business conectada a Atendia.
-                    </p>
-
-                    {isLoading ? (
-                        <div className="mt-8 flex flex-col items-center justify-center py-10 text-zinc-400">
-                            <svg className="mb-4 h-10 w-10 animate-spin text-emerald-500" fill="none" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                            </svg>
-                            Cargando conexión...
-                        </div>
-                    ) : bundle.connection ? (
-                        <div className="mt-6 space-y-4">
-                            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5">
-                                <p className="text-2xl font-semibold text-white">
-                                    {bundle.connection.displayPhoneNumber ?? bundle.phoneProfile?.display_phone_number ?? 'Número conectado'}
-                                </p>
-                                <p className="mt-1 text-sm text-emerald-300">
-                                    {bundle.connection.verifiedName ?? bundle.phoneProfile?.verified_name ?? 'Perfil de negocio verificado'}
-                                </p>
-                            </div>
-                            <div className="grid gap-3 text-sm text-zinc-300">
-                                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Estado</span>
-                                    <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs uppercase text-emerald-300">
-                                        {bundle.connection.status === 'active' ? 'Activo' : 'Inactivo'}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Calidad</span>
-                                    <span>{formatQualityRating(bundle.phoneProfile?.quality_rating)}</span>
-                                </div>
-                                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Verificación</span>
-                                    <span>{formatVerificationStatus(bundle.phoneProfile?.code_verification_status)}</span>
-                                </div>
-                                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
-                                    <span>Capacidad</span>
-                                    <span>{formatThroughputLevel(bundle.phoneProfile?.throughput?.level)}</span>
-                                </div>
-                            </div>
-
-                            <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-                                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                                    Detalles técnicos
-                                </p>
-                                <dl className="mt-3 space-y-2 text-sm">
-                                    <div className="flex items-center justify-between gap-4">
-                                        <dt className="text-zinc-500">WABA ID</dt>
-                                        <dd className="break-all font-mono text-xs text-zinc-300">
-                                            {bundle.connection.wabaId}
-                                        </dd>
-                                    </div>
-                                    <div className="flex items-center justify-between gap-4">
-                                        <dt className="text-zinc-500">Phone Number ID</dt>
-                                        <dd className="break-all font-mono text-xs text-zinc-300">
-                                            {bundle.connection.phoneNumberId}
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </div>
-
-                        </div>
-                    ) : (
-                        <div className="mt-6 rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-sm text-zinc-400">
-                            Aún no tienes un número conectado. Conecta tu cuenta con Meta para empezar.
-                        </div>
-                    )}
-                </section>
-            </div>
-
-            <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]">
-                <section className="glass-panel rounded-2xl p-7">
-                    <h2 className="text-xl font-semibold">Crear plantilla</h2>
-                    <p className="mt-2 text-sm text-zinc-400">
-                        Crea plantillas para avisos, seguimientos o recordatorios. Meta las revisa antes de que puedas enviarlas.
-                    </p>
-
-                    <div className="mt-6 space-y-4">
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Nombre de la plantilla</label>
-                            <input
-                                value={newTemplateName}
-                                onChange={(event) => setNewTemplateName(event.target.value)}
-                                placeholder="confirmacion_pedido"
-                                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                <div
+                    className={`card mt-6 rounded-2xl border p-4 sm:p-5 ${
+                        isConnected ? 'border-emerald-500/20' : 'border-amber-500/20'
+                    }`}
+                >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-start gap-3">
+                            <span
+                                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
+                                    isConnected ? 'bg-emerald-500' : 'bg-amber-500'
+                                }`}
                             />
-                            <p className="mt-2 text-xs text-zinc-500">
-                                Usa minúsculas y guiones bajos. Ejemplo: <code className="font-mono">confirmacion_pedido</code>.
-                            </p>
-                        </div>
-
-                        <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-zinc-200">Idioma</label>
-                                <input
-                                    value={newTemplateLanguage}
-                                    onChange={(event) => setNewTemplateLanguage(event.target.value)}
-                                    placeholder="es"
-                                    className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-zinc-200">Categoría</label>
-                                <select
-                                    value={newTemplateCategory}
-                                    onChange={(event) => setNewTemplateCategory(event.target.value as 'UTILITY' | 'MARKETING' | 'AUTHENTICATION')}
-                                    className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                                >
-                                    <option value="UTILITY">Utilidad</option>
-                                    <option value="MARKETING">Marketing</option>
-                                    <option value="AUTHENTICATION">Autenticación</option>
-                                </select>
+                                <p className="text-sm font-semibold text-[var(--text-primary)]">
+                                    {isConnected ? 'WhatsApp conectado' : 'Conecta tu WhatsApp Business'}
+                                </p>
+                                <p className="mt-1 text-sm text-[var(--text-secondary)]">{statusDescription}</p>
                             </div>
                         </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-zinc-200">Contenido</label>
-                            <textarea
-                                value={newTemplateBody}
-                                onChange={(event) => setNewTemplateBody(event.target.value)}
-                                rows={5}
-                                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                            />
-                            <p className="mt-2 text-xs text-zinc-500">
-                                Usa variables secuenciales como <code className="font-mono">{'{{1}}'}</code>. No las pongas al inicio, al final ni pegadas entre sí; la puntuación no cuenta como texto.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            disabled={isCreatingTemplate || !bundle.connection}
-                            onClick={() => {
-                                void handleCreateTemplate();
-                            }}
-                            className="w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-zinc-500"
+                        <span
+                            className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-medium ${
+                                isConnected
+                                    ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                            }`}
                         >
-                            {isCreatingTemplate ? 'Enviando a Meta...' : 'Crear plantilla'}
-                        </button>
-                    </div>
-
-                    {templateResult && (
-                        <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-                            {templateResult}
-                        </div>
-                    )}
-                </section>
-
-                <section id="plantillas" className="glass-panel scroll-mt-6 rounded-2xl p-7">
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h2 className="text-xl font-semibold">Plantillas</h2>
-                            <p className="mt-2 text-sm text-zinc-400">
-                                Plantillas registradas en tu cuenta de WhatsApp Business.
-                            </p>
-                        </div>
-                        <div className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400">
-                            {bundle.templates.length} plantillas
-                        </div>
-                    </div>
-
-                    <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-black/40 text-xs uppercase text-zinc-500">
-                                <tr>
-                                    <th className="px-4 py-3">Plantilla</th>
-                                    <th className="px-4 py-3">Idioma</th>
-                                    <th className="px-4 py-3">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-white/5 bg-black/20">
-                                {bundle.templates.length ? (
-                                    bundle.templates.map((template) => (
-                                        <tr key={template.id}>
-                                            <td className="px-4 py-3">
-                                                <div className="font-medium text-white">{template.name}</div>
-                                                <div className="text-xs text-zinc-500">
-                                                    {formatTemplateCategory(template.category)}
-                                                    {template.sub_category ? ` / ${template.sub_category}` : ''}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3 text-zinc-300">{template.language}</td>
-                                            <td className="px-4 py-3">
-                                                <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-zinc-300">
-                                                    {formatTemplateStatus(template.status)}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td className="px-4 py-6 text-zinc-400" colSpan={3}>
-                                            Aún no hay plantillas. Crea una y espera la aprobación de Meta.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <section id="prueba" className="glass-panel scroll-mt-6 rounded-2xl p-7">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                            <h2 className="text-xl font-semibold">Probar envío</h2>
-                            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-                                Prueba tu canal con texto libre o una plantilla aprobada. El texto libre solo funciona dentro de la ventana de 24 horas.
-                            </p>
-                        </div>
-                        <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-                            Canal de prueba
+                            {statusLabel}
                         </span>
                     </div>
+                </div>
 
-                    <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
-                                <button
-                                    type="button"
-                                    onClick={() => setSendMode('text')}
-                                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                                        sendMode === 'text'
-                                            ? 'bg-emerald-500/15 text-emerald-300'
-                                            : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
-                                    }`}
-                                >
-                                    Texto libre
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setSendMode('template')}
-                                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                                        sendMode === 'template'
-                                            ? 'bg-emerald-500/15 text-emerald-300'
-                                            : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
-                                    }`}
-                                >
-                                    Plantilla
-                                </button>
-                            </div>
+                {error && (
+                    <div className="mt-4 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
+                        {error}
+                    </div>
+                )}
 
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-zinc-200">Número del destinatario</label>
-                                <input
-                                    value={recipientPhone}
-                                    onChange={(event) => setRecipientPhone(event.target.value)}
-                                    placeholder="+573001234567"
-                                    className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                                />
-                                <p className="mt-2 text-xs text-zinc-500">
-                                    Usa un número real de WhatsApp en formato E.164. Meta rechaza números que no estén registrados.
-                                </p>
-                            </div>
+                <div className="mt-6 grid grid-cols-3 gap-1 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-1">
+                    {tabs.map((tab) => {
+                        const isActive = activeTab === tab.id;
 
-                            {sendMode === 'text' ? (
-                                <>
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-2.5 text-xs font-medium transition sm:flex-row sm:gap-2 sm:px-4 sm:text-sm ${
+                                    isActive
+                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                        : 'text-[var(--text-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--text-secondary)]'
+                                }`}
+                            >
+                                <span className="truncate sm:hidden">{tab.mobileLabel}</span>
+                                <span className="hidden truncate sm:inline">{tab.label}</span>
+                                <span className="hidden text-[10px] font-normal text-[var(--text-muted)] sm:inline">
+                                    {tab.meta}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="mt-6">
+                    {activeTab === 'conexion' && (
+                        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+                            <section className="card rounded-2xl border p-5 sm:p-6">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                     <div>
-                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Mensaje</label>
-                                        <textarea
-                                            value={textBody}
-                                            onChange={(event) => setTextBody(event.target.value)}
-                                            rows={5}
-                                            maxLength={4096}
-                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                                        />
+                                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                                            Paso 1
+                                        </p>
+                                        <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
+                                            Conectar con Meta
+                                        </h2>
+                                        <p className="mt-1 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
+                                            Autoriza tu cuenta de WhatsApp Business. Atendia guarda la conexión y configura el webhook automáticamente.
+                                        </p>
                                     </div>
-
-                                    <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs leading-5 text-amber-200">
-                                        La ventana de 24 h la abre el cliente. Escribe desde tu WhatsApp al número conectado y luego responde aquí. Si la ventana está cerrada, Meta rechaza el texto libre: usa una plantilla.
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        disabled={isSending || !bundle.connection}
-                                        onClick={() => {
-                                            void handleSendTextMessage();
-                                        }}
-                                        className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800 disabled:text-black/50"
+                                    <span
+                                        className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-medium ${
+                                            isConnected
+                                                ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                                : 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                                        }`}
                                     >
-                                        {isSending ? 'Enviando...' : 'Enviar texto de prueba'}
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Plantilla aprobada</label>
-                                        <select
-                                            value={templateName}
-                                            onChange={(event) => handleTemplateChange(event.target.value)}
-                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
+                                        {isConnected ? 'Conectado' : 'Sin conexión'}
+                                    </span>
+                                </div>
+
+                                <div className="mt-5 rounded-2xl border border-[var(--card-border)] bg-[var(--card-hover)] p-5 sm:p-8">
+                                    <div className="flex flex-col items-center text-center">
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                            <WhatsAppGlyph />
+                                        </div>
+                                        <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
+                                            {isConnected
+                                                ? 'Tu número ya está vinculado'
+                                                : 'Vincula tu número de WhatsApp Business'}
+                                        </p>
+                                        <p className="mt-1 max-w-md text-xs leading-5 text-[var(--text-muted)]">
+                                            Se abre una ventana segura de Meta. Si el navegador bloquea ventanas emergentes, habilítalas para continuar.
+                                        </p>
+                                        <div className="mt-5">
+                                            <EmbeddedSignupButton
+                                                onSuccess={handleEmbeddedSignupSuccess}
+                                                onError={setError}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                                    {[
+                                        {
+                                            title: 'Elige tu cuenta',
+                                            desc: 'Inicia sesión con el perfil que administra la WABA.',
+                                        },
+                                        {
+                                            title: 'Autoriza el número',
+                                            desc: 'Meta comparte el WABA y el Phone Number ID.',
+                                        },
+                                        {
+                                            title: 'Listo para probar',
+                                            desc: 'Crea plantillas y envía mensajes desde Atendia.',
+                                        },
+                                    ].map((step, index) => (
+                                        <div
+                                            key={step.title}
+                                            className="rounded-xl border border-[var(--card-border)] bg-[var(--card-hover)] p-3"
                                         >
-                                            <option value="">Selecciona una plantilla</option>
-                                            {approvedTemplates.map((template) => (
-                                                <option key={template.id} value={template.name}>
-                                                    {template.name} ({template.language})
-                                                </option>
-                                            ))}
-                                        </select>
-                                        {!approvedTemplates.length ? (
-                                            <p className="mt-2 text-xs text-amber-300">
-                                                No hay plantillas aprobadas. Crea una o usa texto libre.
+                                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                                {index + 1}
+                                            </span>
+                                            <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">
+                                                {step.title}
                                             </p>
+                                            <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+                                                {step.desc}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            <div className="space-y-6">
+                                <section className="card rounded-2xl border p-5 sm:p-6">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div>
+                                            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                                                Tu número
+                                            </h2>
+                                            <p className="mt-1 text-xs text-[var(--text-muted)]">
+                                                Estado de la cuenta conectada.
+                                            </p>
+                                        </div>
+                                        {isLoading ? (
+                                            <span className="text-xs text-[var(--text-muted)]">Cargando...</span>
                                         ) : null}
                                     </div>
 
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Código de idioma</label>
-                                        <input
-                                            value={languageCode}
-                                            onChange={(event) => setLanguageCode(event.target.value)}
-                                            placeholder="es"
-                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                                        />
-                                    </div>
+                                    {bundle.connection ? (
+                                        <>
+                                            <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+                                                <p className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                                                    {displayPhone}
+                                                </p>
+                                                <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-400">
+                                                    {verifiedName}
+                                                </p>
+                                            </div>
+                                            <div className="mt-4 grid grid-cols-2 gap-3">
+                                                {[
+                                                    {
+                                                        label: 'Estado',
+                                                        value:
+                                                            bundle.connection.status === 'active'
+                                                                ? 'Activo'
+                                                                : 'Inactivo',
+                                                    },
+                                                    {
+                                                        label: 'Calidad',
+                                                        value: formatQualityRating(
+                                                            bundle.phoneProfile?.quality_rating
+                                                        ),
+                                                    },
+                                                    {
+                                                        label: 'Verificación',
+                                                        value: formatVerificationStatus(
+                                                            bundle.phoneProfile?.code_verification_status
+                                                        ),
+                                                    },
+                                                    {
+                                                        label: 'Capacidad',
+                                                        value: formatThroughputLevel(
+                                                            bundle.phoneProfile?.throughput?.level
+                                                        ),
+                                                    },
+                                                ].map((item) => (
+                                                    <div
+                                                        key={item.label}
+                                                        className="rounded-xl border border-[var(--card-border)] bg-[var(--card-hover)] p-3"
+                                                    >
+                                                        <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                                                            {item.label}
+                                                        </p>
+                                                        <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
+                                                            {item.value}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="mt-4 rounded-xl border border-dashed border-[var(--card-border)] bg-[var(--card-hover)] p-5 text-sm text-[var(--text-muted)]">
+                                            Aún no hay un número conectado. Usa “Conectar con Meta” para empezar.
+                                        </div>
+                                    )}
+                                </section>
 
+                                <section className="card rounded-2xl border p-5 sm:p-6">
+                                    <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                                        Detalles técnicos
+                                    </h2>
+                                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                                        IDs que Meta usa para esta conexión.
+                                    </p>
+                                    <dl className="mt-4 space-y-2 text-sm">
+                                        <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-hover)] px-3 py-2">
+                                            <dt className="text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+                                                WABA ID
+                                            </dt>
+                                            <dd className="mt-1 break-all font-mono text-xs text-[var(--text-secondary)]">
+                                                {bundle.connection?.wabaId ?? 'Sin conexión'}
+                                            </dd>
+                                        </div>
+                                        <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-hover)] px-3 py-2">
+                                            <dt className="text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+                                                Phone Number ID
+                                            </dt>
+                                            <dd className="mt-1 break-all font-mono text-xs text-[var(--text-secondary)]">
+                                                {bundle.connection?.phoneNumberId ?? 'Sin conexión'}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between rounded-lg border border-[var(--card-border)] bg-[var(--card-hover)] px-3 py-2">
+                                            <dt className="text-[var(--text-muted)]">App suscrita</dt>
+                                            <dd className="text-xs font-medium text-[var(--text-primary)]">
+                                                {bundle.subscribedApps.length ? 'Sí' : 'No'}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </section>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'plantillas' && (
+                        <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+                            <section className="card rounded-2xl border p-5 sm:p-6">
+                                <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <label className="mb-2 block text-sm font-medium text-zinc-200">Variables</label>
-                                        <textarea
-                                            value={bodyParameters}
-                                            onChange={(event) => setBodyParameters(event.target.value)}
-                                            rows={4}
-                                            className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500/50"
-                                        />
-                                        <p className="mt-2 text-xs text-zinc-500">
-                                            Una variable por línea. Déjalo vacío si la plantilla no tiene variables.
+                                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                                            Paso 2
+                                        </p>
+                                        <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
+                                            Crear plantilla
+                                        </h2>
+                                        <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+                                            Meta revisa el contenido antes de que puedas enviarlo.
                                         </p>
                                     </div>
+                                    <span className="rounded-full border border-[var(--card-border)] bg-[var(--badge-bg)] px-3 py-1 text-xs text-[var(--badge-text)]">
+                                        {bundle.templates.length} total
+                                    </span>
+                                </div>
 
+                                {isConnected ? (
+                                    <div className="mt-5 space-y-4">
+                                        <div>
+                                            <label className={labelClass}>Nombre de la plantilla</label>
+                                            <input
+                                                value={newTemplateName}
+                                                onChange={(event) => setNewTemplateName(event.target.value)}
+                                                placeholder="confirmacion_pedido"
+                                                className={inputClass}
+                                            />
+                                            <p className="mt-2 text-xs text-[var(--text-muted)]">
+                                                Minúsculas y guiones bajos. Ejemplo:{' '}
+                                                <code className="font-mono">confirmacion_pedido</code>.
+                                            </p>
+                                        </div>
+
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <div>
+                                                <label className={labelClass}>Idioma</label>
+                                                <input
+                                                    value={newTemplateLanguage}
+                                                    onChange={(event) => setNewTemplateLanguage(event.target.value)}
+                                                    placeholder="es"
+                                                    className={inputClass}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className={labelClass}>Categoría</label>
+                                                <select
+                                                    value={newTemplateCategory}
+                                                    onChange={(event) =>
+                                                        setNewTemplateCategory(
+                                                            event.target.value as
+                                                                | 'UTILITY'
+                                                                | 'MARKETING'
+                                                                | 'AUTHENTICATION'
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                >
+                                                    <option value="UTILITY">Utilidad</option>
+                                                    <option value="MARKETING">Marketing</option>
+                                                    <option value="AUTHENTICATION">Autenticación</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className={labelClass}>Contenido</label>
+                                            <textarea
+                                                value={newTemplateBody}
+                                                onChange={(event) => setNewTemplateBody(event.target.value)}
+                                                rows={6}
+                                                className={inputClass}
+                                            />
+                                            <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+                                                Usa variables secuenciales como{' '}
+                                                <code className="font-mono">{'{{1}}'}</code>. No las pongas al inicio, al final ni pegadas entre sí.
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            disabled={isCreatingTemplate || !bundle.connection}
+                                            onClick={() => {
+                                                void handleCreateTemplate();
+                                            }}
+                                            className={primaryButtonClass}
+                                        >
+                                            {isCreatingTemplate ? 'Enviando a Meta...' : 'Crear plantilla'}
+                                        </button>
+
+                                        {templateResult && (
+                                            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200">
+                                                {templateResult}
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <ConnectionRequiredCard onConnect={() => setActiveTab('conexion')} />
+                                )}
+                            </section>
+
+                            <section className="card rounded-2xl border p-5 sm:p-6">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                                            Plantillas de la cuenta
+                                        </h2>
+                                        <p className="mt-1 text-xs text-[var(--text-muted)]">
+                                            Sincronizadas desde Meta.
+                                        </p>
+                                    </div>
+                                    <Link
+                                        href="/dashboard/templates"
+                                        className="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                                    >
+                                        Ver catálogo
+                                    </Link>
+                                </div>
+
+                                <div className="mt-4 overflow-hidden rounded-xl border border-[var(--card-border)]">
+                                    {bundle.templates.length ? (
+                                        <div className="divide-y divide-[var(--divider)]">
+                                            {bundle.templates.map((template) => (
+                                                <div
+                                                    key={template.id}
+                                                    className="flex flex-col gap-2 bg-[var(--card-bg)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                                                            {template.name}
+                                                        </p>
+                                                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                                                            {formatTemplateCategory(template.category)} ·{' '}
+                                                            {template.language}
+                                                            {template.sub_category
+                                                                ? ` · ${template.sub_category}`
+                                                                : ''}
+                                                        </p>
+                                                    </div>
+                                                    <span
+                                                        className={`inline-flex w-fit rounded-full border px-3 py-1 text-[11px] font-medium ${templateStatusTone(
+                                                            template.status
+                                                        )}`}
+                                                    >
+                                                        {formatTemplateStatus(template.status)}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className="bg-[var(--card-bg)] px-5 py-10 text-center text-sm text-[var(--text-muted)]">
+                                            Aún no hay plantillas. Crea la primera para empezar.
+                                        </div>
+                                    )}
+                                </div>
+                            </section>
+                        </div>
+                    )}
+
+                    {activeTab === 'prueba' && (
+                        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+                            <section className="card rounded-2xl border p-5 sm:p-6">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <div>
+                                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                                            Paso 3
+                                        </p>
+                                        <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
+                                            Probar envío
+                                        </h2>
+                                        <p className="mt-1 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
+                                            Texto libre dentro de la ventana de 24 h o una plantilla aprobada.
+                                        </p>
+                                    </div>
+                                    <span className="w-fit rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                        Canal de prueba
+                                    </span>
+                                </div>
+
+                                {isConnected ? (
+                                    <div className="mt-5 space-y-4">
+                                        <div className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--card-border)] bg-[var(--card-hover)] p-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSendMode('text')}
+                                                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                                                    sendMode === 'text'
+                                                        ? 'bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm'
+                                                        : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                                                }`}
+                                            >
+                                                Texto libre
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSendMode('template')}
+                                                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                                                    sendMode === 'template'
+                                                        ? 'bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm'
+                                                        : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                                                }`}
+                                            >
+                                                Plantilla
+                                            </button>
+                                        </div>
+
+                                        <div>
+                                            <label className={labelClass}>Número del destinatario</label>
+                                            <input
+                                                value={recipientPhone}
+                                                onChange={(event) => setRecipientPhone(event.target.value)}
+                                                placeholder="+573001234567"
+                                                className={inputClass}
+                                            />
+                                            <p className="mt-2 text-xs text-[var(--text-muted)]">
+                                                Formato E.164. Meta rechaza números que no tengan WhatsApp.
+                                            </p>
+                                        </div>
+
+                                        {sendMode === 'text' ? (
+                                            <>
+                                                <div>
+                                                    <label className={labelClass}>Mensaje</label>
+                                                    <textarea
+                                                        value={textBody}
+                                                        onChange={(event) => setTextBody(event.target.value)}
+                                                        rows={5}
+                                                        maxLength={4096}
+                                                        className={inputClass}
+                                                    />
+                                                </div>
+
+                                                <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs leading-5 text-amber-700 dark:text-amber-200">
+                                                    La ventana de 24 h la abre el cliente. Escribe desde tu WhatsApp al número conectado y luego responde aquí. Si la ventana está cerrada, Meta rechaza el texto libre: usa una plantilla.
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    disabled={isSending || !bundle.connection}
+                                                    onClick={() => {
+                                                        void handleSendTextMessage();
+                                                    }}
+                                                    className={primaryButtonClass}
+                                                >
+                                                    {isSending ? 'Enviando...' : 'Enviar texto de prueba'}
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div>
+                                                    <label className={labelClass}>Plantilla aprobada</label>
+                                                    <select
+                                                        value={templateName}
+                                                        onChange={(event) =>
+                                                            handleTemplateChange(event.target.value)
+                                                        }
+                                                        className={inputClass}
+                                                    >
+                                                        <option value="">Selecciona una plantilla</option>
+                                                        {approvedTemplates.map((template) => (
+                                                            <option key={template.id} value={template.name}>
+                                                                {template.name} ({template.language})
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    {!approvedTemplates.length ? (
+                                                        <p className="mt-2 text-xs text-amber-600 dark:text-amber-300">
+                                                            No hay plantillas aprobadas. Crea una o usa texto libre.
+                                                        </p>
+                                                    ) : null}
+                                                </div>
+
+                                                <div className="grid gap-4 sm:grid-cols-2">
+                                                    <div>
+                                                        <label className={labelClass}>Código de idioma</label>
+                                                        <input
+                                                            value={languageCode}
+                                                            onChange={(event) => setLanguageCode(event.target.value)}
+                                                            placeholder="es"
+                                                            className={inputClass}
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className={labelClass}>Variables</label>
+                                                        <textarea
+                                                            value={bodyParameters}
+                                                            onChange={(event) => setBodyParameters(event.target.value)}
+                                                            rows={4}
+                                                            className={inputClass}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <p className="text-xs text-[var(--text-muted)]">
+                                                    Una variable por línea. Déjalo vacío si la plantilla no tiene variables.
+                                                </p>
+
+                                                <button
+                                                    type="button"
+                                                    disabled={isSending || !bundle.connection}
+                                                    onClick={() => {
+                                                        void handleSendTestMessage();
+                                                    }}
+                                                    className={primaryButtonClass}
+                                                >
+                                                    {isSending ? 'Enviando...' : 'Enviar plantilla de prueba'}
+                                                </button>
+                                            </>
+                                        )}
+
+                                        {sendResult && (
+                                            <div className="rounded-xl border border-sky-500/20 bg-sky-500/10 px-4 py-3 text-sm text-sky-700 dark:text-sky-200">
+                                                {sendResult}
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <ConnectionRequiredCard onConnect={() => setActiveTab('conexion')} />
+                                )}
+                            </section>
+
+                            <section className="card rounded-2xl border p-5 sm:p-6">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                                            Actividad reciente
+                                        </h2>
+                                        <p className="mt-1 text-xs text-[var(--text-muted)]">
+                                            Últimos eventos del número conectado.
+                                        </p>
+                                    </div>
                                     <button
                                         type="button"
-                                        disabled={isSending || !bundle.connection}
                                         onClick={() => {
-                                            void handleSendTestMessage();
-                                        }}
-                                        className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-emerald-800 disabled:text-black/50"
-                                    >
-                                        {isSending ? 'Enviando...' : 'Enviar plantilla de prueba'}
-                                    </button>
-                                </>
-                            )}
-
-                            {sendResult && (
-                                <div className="rounded-xl border border-sky-500/20 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
-                                    {sendResult}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                            <div className="flex items-start justify-between gap-3">
-                                <div>
-                                    <h3 className="text-sm font-semibold text-white">Actividad reciente</h3>
-                                    <p className="mt-1 text-xs text-zinc-500">Últimos eventos del número conectado.</p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        startTransition(() => {
                                             void refreshBundle();
-                                        });
-                                    }}
-                                    className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition hover:border-white/20 hover:bg-white/5"
-                                >
-                                    {isLoading ? 'Actualizando...' : 'Actualizar'}
-                                </button>
-                            </div>
+                                        }}
+                                        className={secondaryButtonClass}
+                                    >
+                                        {isLoading ? 'Actualizando...' : 'Actualizar'}
+                                    </button>
+                                </div>
 
-                            <div className="mt-4 space-y-3">
-                                {bundle.recentMessageEvents.length ? (
-                                    bundle.recentMessageEvents.slice(0, 6).map((event) => (
-                                        <div key={event.messageId} className="rounded-xl border border-white/10 bg-black/30 p-3">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="text-xs font-medium text-zinc-300">
-                                                    {formatDirection(event.direction)}
-                                                </span>
-                                                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${messageStatusTone(event.status)}`}>
-                                                    {formatMessageStatusLabel(event.status)}
-                                                </span>
-                                            </div>
-                                            <p className="mt-2 line-clamp-2 text-sm text-zinc-200">
-                                                {event.messageText ?? event.templateName ?? 'Evento de WhatsApp'}
-                                            </p>
-                                            <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-zinc-500">
-                                                <span>{event.recipientPhone ?? 'Sin número'}</span>
-                                                <span>{formatEventTimestamp(event.updatedAt)}</span>
-                                            </div>
-                                            {event.errorMessage ? (
-                                                <p className="mt-2 text-xs text-rose-300">
-                                                    {event.errorCode ? `${event.errorCode}: ` : ''}
-                                                    {event.errorMessage}
+                                <div className="mt-4 space-y-3">
+                                    {bundle.recentMessageEvents.length ? (
+                                        bundle.recentMessageEvents.slice(0, 6).map((event) => (
+                                            <div
+                                                key={event.messageId}
+                                                className="rounded-xl border border-[var(--card-border)] bg-[var(--card-hover)] p-3"
+                                            >
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="text-xs font-medium text-[var(--text-secondary)]">
+                                                        {formatDirection(event.direction)}
+                                                    </span>
+                                                    <span
+                                                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${messageStatusTone(
+                                                            event.status
+                                                        )}`}
+                                                    >
+                                                        {formatMessageStatusLabel(event.status)}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-2 line-clamp-2 text-sm text-[var(--text-primary)]">
+                                                    {event.messageText ??
+                                                        event.templateName ??
+                                                        'Evento de WhatsApp'}
                                                 </p>
-                                            ) : null}
+                                                <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-[var(--text-muted)]">
+                                                    <span>{event.recipientPhone ?? 'Sin número'}</span>
+                                                    <span>{formatEventTimestamp(event.updatedAt)}</span>
+                                                </div>
+                                                {event.errorMessage ? (
+                                                    <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">
+                                                        {event.errorCode ? `${event.errorCode}: ` : ''}
+                                                        {event.errorMessage}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="rounded-xl border border-dashed border-[var(--card-border)] bg-[var(--card-hover)] px-4 py-8 text-center text-sm text-[var(--text-muted)]">
+                                            Aún no hay eventos. Envía una prueba o espera un mensaje entrante.
                                         </div>
-                                    ))
-                                ) : (
-                                    <div className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-sm text-zinc-500">
-                                        Aún no hay eventos. Envía una prueba o espera un mensaje entrante.
-                                    </div>
-                                )}
-                            </div>
+                                    )}
+                                </div>
+                            </section>
                         </div>
-                    </div>
-                </section>
-
-            </div>
-
-            {error && (
-                <div className="mt-6 rounded-2xl border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-300">
-                    {error}
+                    )}
                 </div>
-            )}
+            </div>
         </div>
     );
 }
