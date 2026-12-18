@@ -63,6 +63,15 @@ interface ReviewBundle {
     }>;
 }
 
+type ReviewEvent = ReviewBundle['recentMessageEvents'][number];
+
+interface RecentThread {
+    phone: string;
+    events: ReviewEvent[];
+    lastMessage: string;
+    lastUpdatedAt?: string | null;
+}
+
 const EMPTY_REVIEW_BUNDLE: ReviewBundle = {
     connection: null,
     phoneProfile: null,
@@ -245,6 +254,7 @@ export function AppReviewConsole() {
     const [templateResult, setTemplateResult] = useState<string | null>(null);
     const [sendMode, setSendMode] = useState<'text' | 'template'>('text');
     const [recipientPhone, setRecipientPhone] = useState('');
+    const [manualRecipient, setManualRecipient] = useState(false);
     const [textBody, setTextBody] = useState('Hola, este es un mensaje de prueba desde Atendia.');
     const [templateName, setTemplateName] = useState('');
     const [languageCode, setLanguageCode] = useState('');
@@ -258,6 +268,42 @@ export function AppReviewConsole() {
         () => bundle.templates.filter((template) => template.status.toUpperCase() === 'APPROVED'),
         [bundle.templates]
     );
+    const recentThreads = useMemo<RecentThread[]>(() => {
+        const grouped = new Map<string, ReviewEvent[]>();
+
+        for (const event of bundle.recentMessageEvents) {
+            const phone = event.recipientPhone?.trim();
+
+            if (!phone) {
+                continue;
+            }
+
+            grouped.set(phone, [...(grouped.get(phone) ?? []), event]);
+        }
+
+        return Array.from(grouped.entries())
+            .map(([phone, events]) => {
+                const sortedEvents = [...events].sort(
+                    (left, right) =>
+                        new Date(left.updatedAt ?? 0).getTime() - new Date(right.updatedAt ?? 0).getTime()
+                );
+                const latest = sortedEvents[sortedEvents.length - 1];
+
+                return {
+                    phone,
+                    events: sortedEvents,
+                    lastMessage: latest.messageText ?? latest.templateName ?? 'Evento de WhatsApp',
+                    lastUpdatedAt: latest.updatedAt,
+                };
+            })
+            .sort(
+                (left, right) =>
+                    new Date(right.lastUpdatedAt ?? 0).getTime() - new Date(left.lastUpdatedAt ?? 0).getTime()
+            );
+    }, [bundle.recentMessageEvents]);
+    const selectedThread = recentThreads.find((thread) => thread.phone === recipientPhone) ?? null;
+    const isManualRecipient =
+        manualRecipient || (recipientPhone.trim().length > 0 && !selectedThread);
 
     const refreshBundle = useCallback(async () => {
         setIsLoading(true);
@@ -1006,17 +1052,117 @@ export function AppReviewConsole() {
                                             </button>
                                         </div>
 
-                                        <div>
-                                            <label className={labelClass}>Número del destinatario</label>
-                                            <input
-                                                value={recipientPhone}
-                                                onChange={(event) => setRecipientPhone(event.target.value)}
-                                                placeholder="+573001234567"
-                                                className={inputClass}
-                                            />
-                                            <p className="mt-2 text-xs text-[var(--text-muted)]">
-                                                Formato E.164. Meta rechaza números que no tengan WhatsApp.
-                                            </p>
+                                        <div className="space-y-4">
+                                            <div>
+                                                <label className={labelClass}>Destinatario</label>
+                                                {recentThreads.length ? (
+                                                    <>
+                                                        <select
+                                                            value={isManualRecipient ? '__manual__' : selectedThread?.phone ?? ''}
+                                                            onChange={(event) => {
+                                                                const value = event.target.value;
+
+                                                                if (value === '__manual__') {
+                                                                    setManualRecipient(true);
+                                                                    setRecipientPhone('');
+                                                                    return;
+                                                                }
+
+                                                                setManualRecipient(false);
+                                                                setRecipientPhone(value);
+                                                            }}
+                                                            className={inputClass}
+                                                        >
+                                                            <option value="" disabled>
+                                                                Selecciona una conversación
+                                                            </option>
+                                                            {recentThreads.map((thread) => (
+                                                                <option key={thread.phone} value={thread.phone}>
+                                                                    {thread.phone} ·{' '}
+                                                                    {thread.lastMessage.replace(/\s+/g, ' ').slice(0, 48)}
+                                                                </option>
+                                                            ))}
+                                                            <option value="__manual__">Otro número...</option>
+                                                        </select>
+                                                        <p className="mt-2 text-xs text-[var(--text-muted)]">
+                                                            Elige un número que ya escribió o que tiene actividad reciente.
+                                                        </p>
+                                                    </>
+                                                ) : null}
+
+                                                {isManualRecipient || !recentThreads.length ? (
+                                                    <>
+                                                        <input
+                                                            value={recipientPhone}
+                                                            onChange={(event) => setRecipientPhone(event.target.value)}
+                                                            placeholder="+573001234567"
+                                                            aria-label="Número del destinatario"
+                                                            className={recentThreads.length ? `${inputClass} mt-3` : inputClass}
+                                                        />
+                                                        <p className="mt-2 text-xs text-[var(--text-muted)]">
+                                                            Formato E.164. Meta rechaza números que no tengan WhatsApp.
+                                                        </p>
+                                                    </>
+                                                ) : null}
+                                            </div>
+
+                                            {selectedThread ? (
+                                                <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-hover)] p-4">
+                                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                                        <div>
+                                                            <p className="text-sm font-semibold text-[var(--text-primary)]">
+                                                                {selectedThread.phone}
+                                                            </p>
+                                                            <p className="mt-1 text-xs text-[var(--text-muted)]">
+                                                                {selectedThread.events.length} mensajes · última actividad{' '}
+                                                                {formatEventTimestamp(selectedThread.lastUpdatedAt)}
+                                                            </p>
+                                                        </div>
+                                                        <Link
+                                                            href="/dashboard/conversations"
+                                                            className="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                                                        >
+                                                            Abrir bandeja
+                                                        </Link>
+                                                    </div>
+
+                                                    <div className="mt-3 max-h-56 space-y-2 overflow-y-auto pr-1">
+                                                        {selectedThread.events.slice(-6).map((event) => {
+                                                            const isInbound = event.direction === 'inbound';
+
+                                                            return (
+                                                                <div
+                                                                    key={event.messageId}
+                                                                    className={`max-w-[88%] rounded-xl border px-3 py-2 ${
+                                                                        isInbound
+                                                                            ? 'mr-auto border-[var(--card-border)] bg-[var(--card-bg)]'
+                                                                            : 'ml-auto border-emerald-500/20 bg-emerald-500/5'
+                                                                    }`}
+                                                                >
+                                                                    <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                                                                        <span>{isInbound ? 'Entrante' : 'Saliente'}</span>
+                                                                        <span>{formatEventTimestamp(event.updatedAt)}</span>
+                                                                    </div>
+                                                                    <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
+                                                                        {event.messageText ??
+                                                                            event.templateName ??
+                                                                            'Evento de WhatsApp'}
+                                                                    </p>
+                                                                    <div className="mt-1 flex items-center justify-between gap-3 text-[10px] text-[var(--text-muted)]">
+                                                                        <span>{formatMessageStatusLabel(event.status)}</span>
+                                                                        {event.errorMessage ? (
+                                                                            <span className="text-rose-600 dark:text-rose-300">
+                                                                                {event.errorCode ? `${event.errorCode}: ` : ''}
+                                                                                {event.errorMessage}
+                                                                            </span>
+                                                                        ) : null}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ) : null}
                                         </div>
 
                                         {sendMode === 'text' ? (
