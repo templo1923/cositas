@@ -555,6 +555,8 @@ export function AppReviewConsole() {
         'inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-emerald-500/50';
     const secondaryButtonClass =
         'inline-flex items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--card-hover)]';
+    const nextButtonClass =
+        'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 sm:w-auto';
 
     return (
         <div className="min-h-full">
@@ -737,9 +739,10 @@ export function AppReviewConsole() {
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab('plantillas')}
-                                            className={secondaryButtonClass}
+                                            className={nextButtonClass}
                                         >
-                                            Siguiente: Plantillas
+                                            Continuar a Plantillas
+                                            <span aria-hidden="true">→</span>
                                         </button>
                                     </div>
                                 ) : null}
@@ -1019,9 +1022,10 @@ export function AppReviewConsole() {
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab('prueba')}
-                                            className={secondaryButtonClass}
+                                            className={nextButtonClass}
                                         >
-                                            Siguiente: Probar envío
+                                            Continuar a Probar envío
+                                            <span aria-hidden="true">→</span>
                                         </button>
                                     </div>
                                 ) : null}
