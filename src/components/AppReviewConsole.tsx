@@ -531,20 +531,20 @@ export function AppReviewConsole() {
     const tabs = [
         {
             id: 'conexion' as const,
-            label: 'Conexión',
-            mobileLabel: 'Conexión',
-            meta: isConnected ? 'Activa' : 'Pendiente',
+            label: '1. Conexión',
+            mobileLabel: '1. Conexión',
+            meta: isConnected ? 'Conectado' : 'Sin conectar',
         },
         {
             id: 'plantillas' as const,
-            label: 'Plantillas',
-            mobileLabel: 'Plantillas',
-            meta: `${bundle.templates.length}`,
+            label: '2. Plantillas',
+            mobileLabel: '2. Plantillas',
+            meta: `${approvedTemplates.length} aprobada${approvedTemplates.length === 1 ? '' : 's'}`,
         },
         {
             id: 'prueba' as const,
-            label: 'Probar envío',
-            mobileLabel: 'Probar',
+            label: '3. Probar envío',
+            mobileLabel: '3. Probar',
             meta: 'Texto o plantilla',
         },
     ];
@@ -569,7 +569,7 @@ export function AppReviewConsole() {
                             WhatsApp
                         </h1>
                         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
-                            Conecta tu número, administra plantillas y prueba el envío sin salir del panel.
+                            Sigue los pasos 1, 2 y 3: conecta tu número, administra plantillas y prueba el envío sin salir del panel.
                         </p>
                     </div>
 
@@ -731,6 +731,18 @@ export function AppReviewConsole() {
                                         </div>
                                     ))}
                                 </div>
+
+                                {isConnected ? (
+                                    <div className="mt-5 flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveTab('plantillas')}
+                                            className={secondaryButtonClass}
+                                        >
+                                            Siguiente: Plantillas
+                                        </button>
+                                    </div>
+                                ) : null}
                             </section>
 
                             <div className="space-y-6">
@@ -1001,6 +1013,18 @@ export function AppReviewConsole() {
                                         </div>
                                     )}
                                 </div>
+
+                                {isConnected ? (
+                                    <div className="mt-4 flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveTab('prueba')}
+                                            className={secondaryButtonClass}
+                                        >
+                                            Siguiente: Probar envío
+                                        </button>
+                                    </div>
+                                ) : null}
                             </section>
                         </div>
                     )}
@@ -1027,6 +1051,12 @@ export function AppReviewConsole() {
 
                                 {isConnected ? (
                                     <div className="mt-5 space-y-4">
+                                        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-xs leading-5 text-emerald-700 dark:text-emerald-200">
+                                            <span className="font-semibold">Para la revisión:</span> elige una
+                                            conversación reciente o “Otro número…”. Si el cliente escribió en las
+                                            últimas 24 h, envía texto libre; si no, usa una plantilla aprobada.
+                                        </div>
+
                                         <div className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--card-border)] bg-[var(--card-hover)] p-1">
                                             <button
                                                 type="button"
